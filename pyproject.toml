@@ -19,4 +19,6 @@ select = ["E", "F", "I", "B", "UP", "SIM", "S"]
 ignore = ["SIM905"]  # column lists read better as one string
 
 [tool.ruff.lint.per-file-ignores]
+# These modules put only fixed table and column names into SQL text. Values are always bound.
+"pipeline/*" = ["S608"]
 "tests/*" = ["S101", "S608"]

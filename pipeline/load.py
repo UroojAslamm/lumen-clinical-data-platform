@@ -49,15 +49,15 @@ def _load_file(con: duckdb.DuckDBPyConnection, name: str, path: Path) -> int:
         path.open(encoding="utf-8-sig", errors="replace", newline="") as source,
         tempfile.TemporaryDirectory(prefix="lumen-") as temp,
     ):
-        reader = csv.reader(source)
+        reader = csv.reader(line.replace("\0", "") for line in source)
         header = _read_header(reader, name, path)
         tidy = Path(temp) / f"{name}.csv"
 
         with tidy.open("w", encoding="utf-8", newline="") as target:
-            writer = csv.writer(target, quoting=csv.QUOTE_ALL, lineterminator="\n")
+            writer = csv.writer(target, lineterminator="\n")
             for records, row in _numbered_records(reader):  # noqa: B007 (the count is used below)
                 if len(row) == len(header):
-                    writer.writerow([records, *(value.replace("\0", "") for value in row)])
+                    writer.writerow([records, *row])
                 else:
                     malformed.append(records)
 
@@ -94,8 +94,8 @@ def _create_table(
         SELECT * FROM read_csv(
             $path, columns = $columns, header = false, auto_detect = false,
             delim = ',', quote = '"', escape = '"', nullstr = '', new_line = '\\n',
-            parallel = false, max_line_size = 20000000
+            max_line_size = 20000000
         )
-        """,  # noqa: S608 (the table name comes from REQUIRED_COLUMNS)
+        """,
         {"path": str(tidy), "columns": columns},
     )

@@ -25,9 +25,9 @@ data folder            staging (private)          release (safe)             ans
 | `api/` | Query schema, cohort SQL builder, disclosure guard, HTTP endpoints |
 | `queries/` | Cohort queries as small YAML files, including the research question |
 | `verify/` | Independent answer in plain Python, sharing no code with the other folders |
-| `redteam/` | Fake data generator and attacks |
+| `redteam/` | Test folders made from the given files, and attacks |
 | `web/` | Browser interface, no build step |
-| `tests/` | pytest suite, on generated data only |
+| `tests/` | pytest suite: small unit tests, and checks on the given data folder |
 
 ## Output folder (`out/`, git-ignored)
 
@@ -72,7 +72,7 @@ A mismatch stops the run. `verify/` counts the records again with its own reader
 # pipeline
 load_folder(con, folder: Path) -> dict[str, int]      # creates raw_<file> text tables, returns records read
 clean(con, today: date) -> None                       # creates staging tables and quarantine from raw_<file>
-reconcile(con) -> list[dict]                          # raises ReconciliationError on a mismatch
+reconcile(con, records_read) -> list[dict]            # raises ReconciliationError on a mismatch
 ingredients(description: str) -> tuple[str, ...]      # generic names from a drug description
 
 # privacy
@@ -92,12 +92,14 @@ create_app(release_dir: Path, private_dir: Path) -> FastAPI
 second_opinion(folder: Path) -> dict                  # {"answer": int, "records": {file: int}}
 
 # redteam
-generate(folder: Path, seed: int) -> Truth            # writes four CSV files and returns the known answer
-run_attacks() -> list[AttackResult]                   # real code on generated data, never on the user's data
+sample(source: Path, out: Path, patients: int, seed: int) -> None   # copies all rows of some patients
+rewrite(source: Path, out: Path, ...) -> None         # shuffles, duplicates, renames IDs or shifts dates
+run_attacks(sample: Path) -> list[AttackResult]       # changes one field of a given row, runs the real code
 ```
 
 `clean` works on any DuckDB connection. The Attack vials in the web app use this to send a tiny in-memory
-dataset through the same validation code as the real files.
+dataset through the same validation code as the real files. Test rows are never invented: each one is a row from
+the given files with one field changed. The sample stays in `out/private/`, because it holds original IDs.
 
 ## Cohort query
 
