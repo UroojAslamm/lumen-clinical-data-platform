@@ -43,29 +43,22 @@ def load_folder(con: duckdb.DuckDBPyConnection, folder: Path) -> dict[str, int]:
 
 def _load_file(con: duckdb.DuckDBPyConnection, name: str, path: Path) -> int:
     malformed: list[int] = []
-    records = 0
 
-    with (
-        path.open(encoding="utf-8-sig", errors="replace", newline="") as source,
-        tempfile.TemporaryDirectory(prefix="lumen-") as temp,
-    ):
-        reader = csv.reader(line.replace("\0", "") for line in source)
-        header = _read_header(reader, name, path)
+    with tempfile.TemporaryDirectory(prefix="lumen-") as temp:
         tidy = Path(temp) / f"{name}.csv"
-
-        with tidy.open("w", encoding="utf-8", newline="") as target:
-            writer = csv.writer(target, lineterminator="\n")
-            for records, row in _numbered_records(reader):  # noqa: B007 (the count is used below)
-                if len(row) == len(header):
-                    writer.writerow([records, *row])
-                else:
-                    malformed.append(records)
-
+        with (
+            path.open(encoding="utf-8-sig", errors="replace", newline="") as source,
+            tidy.open("w", encoding="utf-8", newline="", buffering=1024 * 1024) as target,
+        ):
+            reader = csv.reader(line.replace("\0", "") for line in source)
+            header = _read_header(reader, name, path)
+            rows = _numbered_rows(reader, len(header), malformed)
+            csv.writer(target, lineterminator="\n").writerows(rows)
         _create_table(con, f"raw_{name}", header, tidy)
 
     if malformed:
         con.executemany("INSERT INTO raw_malformed VALUES (?, ?)", [(name, n) for n in malformed])
-    return records
+    return _count(con, f"raw_{name}") + len(malformed)
 
 
 def _read_header(reader: Iterator[list[str]], name: str, path: Path) -> list[str]:
@@ -78,9 +71,19 @@ def _read_header(reader: Iterator[list[str]], name: str, path: Path) -> list[str
     return header
 
 
-def _numbered_records(reader: Iterator[list[str]]) -> Iterator[tuple[int, list[str]]]:
-    """Number the records from 1. An empty line is not a record."""
-    return enumerate((row for row in reader if row), start=1)
+def _numbered_rows(
+    reader: Iterator[list[str]], width: int, malformed: list[int]
+) -> Iterator[list[str | int]]:
+    """Number the records from 1. An empty line is not a record. Malformed ones are set aside."""
+    for number, row in enumerate(filter(None, reader), start=1):
+        if len(row) == width:
+            yield [number, *row]
+        else:
+            malformed.append(number)
+
+
+def _count(con: duckdb.DuckDBPyConnection, table: str) -> int:
+    return con.execute(f"SELECT count(*) FROM {table}").fetchall()[0][0]
 
 
 def _create_table(

@@ -18,3 +18,4 @@ Real entries only, written during the work.
 | 27 Dec | Profiled the four files | Suggested converting timestamps to New York time, which contradicts the PDF | Rejected. Dates stay as written |
 | 27 Dec | Wrote a generator of invented patients for the bad input tests | The PDF allows only the given data and test data created from it. The entrant noticed | Removed. Tests now change rows taken from the given files |
 | 27 Dec | Wrote the first cleaning SQL | An ambiguous column name, and a decimal overflow in the unit conversion, both stopped the first runs on the real files | Fixed after running on the full data |
+| 27 Dec | Ran the leak scanner on the first full release | It stopped the run on ordinary words in hand-written documents that match synthetic surnames | Hand-written files are now searched for IDs, full names, addresses and numbers, but not for single names. Pipeline outputs are still searched for everything |
