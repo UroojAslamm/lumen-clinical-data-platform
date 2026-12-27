@@ -4,12 +4,12 @@ Design: `design/DIRECTIONS.md`, direction C. No build step, no network access, n
 
 | File | Responsibility |
 |---|---|
-| `web/index.html` | All text and controls as real HTML, in six chapters (`<section data-chapter="intake">` and so on) |
+| `web/index.html` | All text and controls as real HTML, in six chapters (`<section data-chapter="intake">` and so on). Each chapter has beats: one message on one screen. Details are in `<dialog class="sheet">` |
 | `web/style.css` | Look, layout, reduced motion, phone layout |
 | `web/js/client.js` | The only module that fetches data |
 | `web/js/chapters.js` | Fills the chapters with data and handles the controls |
 | `web/js/frost.js` | The ice that covers the screen when a query is refused (2D canvas, works without WebGL) |
-| `web/js/main.js` | Starts everything and connects scroll position, chapters and scene |
+| `web/js/main.js` | Starts everything, connects scroll position, beats and scene, and lets the text react to the pointer |
 | `web/scene/` | The three.js scene. It knows nothing about the API |
 
 ## Scene
@@ -30,6 +30,10 @@ Chapters: 0 intake, 1 valve, 2 light, 3 chamber, 4 defence, 5 frost and closing.
 The scene lowers its own resolution and pearl count when frames take longer than 20 ms, and it stops drawing when the
 tab is hidden.
 
+The scene follows the pointer by itself. Pearls slip aside and light up, the wall gives way, the rings lean, and the
+camera moves like a head, so near things shift more than far ones. A fast scroll widens the view and draws the pearls
+out. With reduced motion all of this is off. The button in the corner overrides the system setting.
+
 ## Client
 
 ```js
@@ -49,6 +53,7 @@ to `docs/app/`. Run it again after every change in `web/`; a test compares the t
 
 ## Rules
 
+- One message per screen, in words that a first-time visitor understands. Details open on demand.
 - Every number comes from the client. The page holds no result, and a refused answer never contains a number.
 - Pearls are illustrative and never stand for a patient. The page says so.
 - Hidden steps are shown as hidden, with the reason.

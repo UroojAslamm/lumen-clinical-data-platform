@@ -23,6 +23,13 @@ APP = ROOT / "docs" / "app"
 PATIENTS = 1500
 SEED = 2026
 REPEATED_ROWS = 0.002
+PUBLIC_LINKS = (
+    '<p class="links">'
+    '<a href="../video.html">Watch the video</a>'
+    '<a href="../proposal.pdf">Read one page</a>'
+    '<a href="https://github.com/UroojAslamm/lumen-clinical-data-platform">See the code</a>'
+    "</p>"
+)
 
 HYPERTENSION = {
     "diagnosis": {"code": "59621000"},
@@ -88,7 +95,7 @@ def record(data: Path, workspace: Path) -> dict[str, object]:
 
 
 def copy_app() -> None:
-    """The demo is the same web app. Only the mode in its first line is different."""
+    """The demo is the same web app. Only the mode and the public links are different."""
     if APP.exists():
         shutil.rmtree(APP)
     shutil.copytree(ROOT / "web", APP, ignore=shutil.ignore_patterns("dev.*", "demo"))
@@ -98,7 +105,8 @@ def copy_app() -> None:
 
 
 def static_page(text: str) -> str:
-    return text.replace('data-mode="live"', 'data-mode="static"', 1)
+    text = text.replace('data-mode="live"', 'data-mode="static"', 1)
+    return text.replace("<!-- public links -->", PUBLIC_LINKS)
 
 
 def main() -> None:

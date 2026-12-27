@@ -19,7 +19,7 @@ export const TOO_FEW = { ...OFFICIAL, lab: { ...OFFICIAL.lab, value: 6.5 } };
 const EXAMPLES = [
   { label: "The official question", query: OFFICIAL },
   {
-    label: "Hypertension, lisinopril and blood pressure",
+    label: "High blood pressure instead",
     query: {
       diagnosis: { code: "59621000" },
       drug: { ingredient: "lisinopril", form: "any" },
@@ -27,11 +27,7 @@ const EXAMPLES = [
       lab: { code: "8480-6", op: ">", value: 140, when: "after_first_drug" },
     },
   },
-  { label: "A higher HbA1c limit", query: TOO_FEW },
-  {
-    label: "The limit itself counts too",
-    query: { ...OFFICIAL, lab: { ...OFFICIAL.lab, op: ">=" } },
-  },
+  { label: "Too few people", query: TOO_FEW },
 ];
 
 const form = byId("question");
@@ -41,13 +37,13 @@ const fields = Object.fromEntries(
 let latestRequest = 0; // an answer to an older question is ignored
 let waiting = false;
 
-/** `onRefused` is called with the refusal, so that the page can freeze. */
-export function startQuestion({ client, options, officialAnswer, onRefused }) {
+/** `onRefused` is called with the refusal, so that the page can freeze, and `onAnswered` after a count. */
+export function startQuestion({ client, options, officialAnswer, onRefused, onAnswered }) {
   fillSelect(fields.diagnosis, "any diagnosis or none", options.diagnoses.map((option) => [option.code, optionName(option)]));
   fillSelect(fields.drug, "any drug or none", options.drugs.map(({ name }) => [name, name]));
   fillSelect(fields.lab, "any lab result or none", options.labs.map((option) => [option.code, optionName(option)]));
 
-  const ask = () => submit(client, onRefused);
+  const ask = () => submit(client, onRefused, onAnswered);
   const possible = EXAMPLES.filter(({ query }) => isOffered(query));
   byId("examples").replaceChildren(...possible.map(({ label, query }) => {
     const button = element("button", { type: "button", class: "quiet" }, label);
@@ -71,7 +67,7 @@ export function startQuestion({ client, options, officialAnswer, onRefused }) {
 
   if (isOffered(OFFICIAL)) showQuery(OFFICIAL);
   else fitSentence();
-  showResult(officialAnswer, "match the official question");
+  showResult(officialAnswer, "match the research question", true);
 }
 
 /** Another data folder can lack a diagnosis, drug or lab test, or have too few patients with it. */
@@ -142,7 +138,7 @@ function readQuery() {
   return { query };
 }
 
-async function submit(client, onRefused) {
+async function submit(client, onRefused, onAnswered) {
   if (waiting) return;
   const { query, problem, field } = readQuery();
   byId("problem").textContent = problem ?? "";
@@ -157,9 +153,9 @@ async function submit(client, onRefused) {
   try {
     const result = await client.count(query);
     if (request !== latestRequest) return;
-    showResult(result, "match your question");
+    showResult(result, "match your question", JSON.stringify(query) === JSON.stringify(OFFICIAL));
     if (result.status === "refused") onRefused(result);
-    else byId("answer").scrollIntoView({ block: "center" });
+    else onAnswered();
   } catch (error) {
     if (request === latestRequest) showAnswer("failed", "", error.message);
   } finally {
@@ -173,7 +169,9 @@ function setWaiting(value) {
   byId("ask").setAttribute("aria-disabled", String(value));
 }
 
-function showResult(result, meaning) {
+/** The steps under the answer belong to the official question, so they are hidden for any other one. */
+function showResult(result, meaning, isOfficial) {
+  byId("answer-beat").dataset.official = isOfficial;
   if (result.status === "answered") {
     showAnswer("answered", formatNumber(result.count), `patients ${meaning}`);
   } else if (result.status === "refused") {

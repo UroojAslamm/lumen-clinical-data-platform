@@ -4,56 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LUMEN: a mini clinical data platform</title>
-<meta name="description" content="Raw clinical records go in. Only private, queryable counts come out.">
-<meta name="theme-color" content="#FBF8F2">
+<meta name="description" content="Ask thousands of medical records a question. Get the answer. Never see a person.">
+<meta http-equiv="refresh" content="0; url=app/">
 <link rel="icon" href="data:,">
-<style>
-  @font-face { font-family: Fraunces; src: url(app/fonts/fraunces-latin-full-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-  @font-face { font-family: "Instrument Sans"; src: url(app/fonts/instrument-sans-latin-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
-  * { box-sizing: border-box; }
-  body { margin: 0; color: #17302e; background: radial-gradient(ellipse at 70% 0, #fff, #fbf8f2 45%, #e3ece5) fixed; font: 1.0625rem/1.6 "Instrument Sans", system-ui, sans-serif; }
-  main { max-width: 68rem; margin: 0 auto; padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 3rem) 4rem; }
-  h1 { margin: 0; color: #0f6b66; font: 300 clamp(4rem, 15vw, 10rem)/1 Fraunces, Georgia, serif; letter-spacing: -.02em; }
-  h2 { margin: 3.5rem 0 1rem; font: 400 1.75rem/1.2 Fraunces, Georgia, serif; }
-  .promise { margin: .5rem 0 2rem; font-size: 1.25rem; }
-  video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 1.25rem; background: #e3ece5; box-shadow: 0 1.5rem 4rem rgb(15 75 72 / .18); }
-  .links { display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0 0; padding: 0; list-style: none; }
-  .links a { display: block; padding: .75rem 1.5rem; border: 1px solid #0f6b66; border-radius: 2rem; color: #0f6b66; font-weight: 600; text-decoration: none; }
-  .links li:first-child a { background: #0f6b66; color: #fff; }
-  .links a:hover { box-shadow: 0 .5rem 1.5rem rgb(15 75 72 / .2); }
-  :focus-visible { outline: 3px solid #17302e; outline-offset: 3px; }
-  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.5rem 2rem; margin: 0; }
-  dt { font: 300 3rem/1.1 Fraunces, Georgia, serif; color: #0f6b66; }
-  dd { margin: .25rem 0 0; }
-  p { max-width: 44rem; }
-  .small { color: #41595a; font-size: .9375rem; }
-</style>
+<style>body { background: #fbf8f2; color: #17302e; font-family: system-ui, sans-serif; padding: 3rem; } a { color: #0f6b66; }</style>
 </head>
 <body>
-<main>
-  <h1>LUMEN</h1>
-  <p class="promise">Raw clinical records go in. Only private, queryable counts come out.</p>
-  <video controls preload="metadata" poster="images/opening.jpg" src="lumen-demo.mp4">
-    Your browser cannot play this video. <a href="lumen-demo.mp4">Download it</a>.
-  </video>
-  <p class="small">The video has captions in the picture and no sound. It shows the real pipeline and the real web app on the given files.</p>
-  <ul class="links">
-    <li><a href="app/">Open the static demo</a></li>
-    <li><a href="proposal.pdf">One-page proposal</a></li>
-    <li><a href="https://github.com/UroojAslamm/lumen-clinical-data-platform">Code on GitHub</a></li>
-  </ul>
-
-  <h2>The result</h2>
-  <dl>
-    <div><dt>66</dt><dd>patients answer the research question. Three separate checks agree.</dd></div>
-    <div><dt>1,891,032</dt><dd>rows read. Every one is kept, removed or rejected, and counted.</dd></div>
-    <div><dt>17 of 17</dt><dd>attacks blocked, removed, repaired, flagged or refused.</dd></div>
-  </dl>
-
-  <h2>About the static demo</h2>
-  <p>It is a recording, because a web page cannot run the pipeline. It was recorded on a test folder made from the given files: 1,500 patients with new random IDs, and some rows repeated. That is why its row counts differ from the video. It holds no patient rows, only row totals, patient counts that passed the guard, and attack results. The live version runs on your own computer with one command.</p>
-
-  <p class="small">By Urooj Aslam for the Dumroo Hackathon 2026, Problem 3. The records are synthetic, from the Coherent Data Set by MITRE (CC BY 4.0).</p>
-</main>
+<p><a href="app/">Open LUMEN</a> or <a href="video.html">watch the video</a>.</p>
 </body>
 </html>

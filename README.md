@@ -1,11 +1,11 @@
 # LUMEN: Mini Clinical Data Platform
 
-Raw clinical records go in. Only private, queryable counts come out.
+Ask thousands of medical records a question. Get the answer. Never see a person.
 
 Entry for Dumroo Hackathon 2026, Problem 3, by Urooj Aslam.
 
-**[Watch the video and open the static demo](https://uroojaslamm.github.io/lumen-clinical-data-platform/)** ·
-[One-page proposal](docs/proposal.pdf) · [Demo script](docs/DEMO_SCRIPT.md)
+**[Fly through the demo](https://uroojaslamm.github.io/lumen-clinical-data-platform/)** ·
+[Video](https://uroojaslamm.github.io/lumen-clinical-data-platform/video.html) · [One-page proposal](docs/proposal.pdf) · [Demo script](docs/DEMO_SCRIPT.md)
 
 ![The answer in the web app](docs/images/answer.jpg)
 

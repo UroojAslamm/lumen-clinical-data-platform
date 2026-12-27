@@ -29,6 +29,12 @@ void main() {
   vFold = aWall.y;
   vec4 view = viewMatrix * vec4(vWorld, 1.0);
   gl_Position = projectionMatrix * view;
+  // The wall is soft. It gives way where the visitor points.
+  vec2 finger = gl_Position.xy / max(gl_Position.w, 0.1) - uPointer.xy;
+  finger.x *= projectionMatrix[1][1] / projectionMatrix[0][0];
+  vWorld -= normal * uPointer.z * 0.3 * exp(-dot(finger, finger) * 6.0) * step(0.1, gl_Position.w);
+  view = viewMatrix * vec4(vWorld, 1.0);
+  gl_Position = projectionMatrix * view;
   // Side vessels are sorted as if they lay further back, so they only show through the hole in the wall.
   vec4 pushed = projectionMatrix * (view - vec4(0.0, 0.0, uBehind, 0.0));
   gl_Position.z = pushed.z / pushed.w * gl_Position.w;
@@ -122,6 +128,14 @@ void main() {
 
   // Seen from the chamber, the vessel beyond is only light, because the answer stands in front of it.
   colour = mix(colour, PORCELAIN, smoothstep(49.8, 51.5, vS) * smoothstep(47.0, 42.0, uCameraS));
+
+  // A pool of light follows the pointer, with the colours of mother-of-pearl around it.
+  vec2 finger = gl_FragCoord.xy / uResolution * 2.0 - 1.0 - uPointer.xy;
+  finger.x *= uResolution.x / uResolution.y;
+  float touch = dot(finger, finger);
+  float glow = uPointer.z * exp(-touch * 6.0);
+  colour += glow * (0.10 + 0.8 * caustic) * vec3(1.0, 0.97, 0.88);
+  colour += (film(touch * 2.6 - uTime * 0.12) - 0.5) * glow * 0.30;
 
   float ring = length(vWorld - uRipple.xyz) - uRipple.w * 1.6;
   colour += exp(-ring * ring * 60.0) * max(1.0 - uRipple.w, 0.0) * step(0.001, uRipple.w) * 0.8;

@@ -76,9 +76,10 @@ def test_no_original_patient_id_is_public():
     assert not any(patient in text for patient in ids)
 
 
-def test_links_of_the_landing_page_lead_somewhere():
-    page = (DOCS / "index.html").read_text(encoding="utf-8")
+@pytest.mark.parametrize("name", ["index.html", "video.html", "app/index.html"])
+def test_links_of_the_public_pages_lead_somewhere(name):
+    page = (DOCS / name).read_text(encoding="utf-8")
     for target in re.findall(r'(?:href|src|poster)="([^"]+)"', page):
-        if not target.startswith(("https:", "data:")):
-            path = DOCS / target
+        if not target.startswith(("https:", "data:", "#")):
+            path = (DOCS / name).parent / target
             assert (path / "index.html" if target.endswith("/") else path).is_file(), target

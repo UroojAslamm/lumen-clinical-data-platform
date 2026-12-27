@@ -7,13 +7,14 @@ import { surfaceGlsl, commonGlsl } from "./shading.js";
 const MORPH_SPEED = 3.2;
 
 const threadVertex = /* glsl */ `
+${commonGlsl}
 uniform float uRadius, uRingScale;
 varying vec3 vWorld, vNormalW;
 void main() {
   // The torus has radius 1. Only its centre line is scaled, so the thread keeps its thickness.
   vec2 outward = normalize(position.xy);
   vec2 xy = outward * (length(position.xy) - 1.0 + uRadius) * uRingScale;
-  vWorld = vec3(xy, position.z - ${RINGS_S.toFixed(1)});
+  vWorld = orbit(vec3(xy / uRingScale, position.z), uRadius) * uRingScale - vec3(0.0, 0.0, ${RINGS_S.toFixed(1)});
   vNormalW = normal;
   gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
 }`;
@@ -29,12 +30,13 @@ void main() {
 }`;
 
 const frostVertex = /* glsl */ `
+${commonGlsl}
 uniform float uRadius, uRingScale;
 varying vec2 vPlane;
 varying vec3 vWorld;
 void main() {
   vPlane = position.xy * 2.0 * (uRadius + 0.3);
-  vWorld = vec3(vPlane * uRingScale, 0.26 * uRingScale - ${RINGS_S.toFixed(1)});
+  vWorld = orbit(vec3(vPlane, 0.26), uRadius) * uRingScale - vec3(0.0, 0.0, ${RINGS_S.toFixed(1)});
   gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
 }`;
 const frostFragment = /* glsl */ `

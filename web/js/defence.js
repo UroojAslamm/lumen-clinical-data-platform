@@ -3,6 +3,10 @@
 import { byId, element } from "./dom.js";
 import { attackReason, ruleName } from "./words.js";
 
+/* Six attacks tell the story. The others are one press away. */
+const FEATURED = [
+  "impossible_value", "exact_duplicate", "unknown_patient", "sql_in_data", "unknown_field", "differencing",
+];
 const DRAG_START = 6; // pixels; a shorter movement is a click
 const HANDLED = ["blocked", "removed", "repaired", "flagged", "refused"];
 const HEADLINES = { accepted: "It got through", "not run": "Not run" };
@@ -20,25 +24,32 @@ export function startDefence({ client, attacks, onOutcome }) {
     const release = () => runAttack(client, attack, vial, onOutcome);
     vial.addEventListener("click", release);
     makeDraggable(vial, release);
-    return element("li", {}, vial);
+    const item = element("li", {}, vial);
+    if (FEATURED.includes(attack.name)) item.dataset.featured = "";
+    return item;
   }));
+  const more = byId("more-attacks");
+  more.onclick = () => {
+    const all = byId("rack").classList.toggle("all");
+    more.setAttribute("aria-expanded", String(all));
+    more.textContent = all ? "Show fewer" : "Show all attacks";
+  };
 }
 
 async function runAttack(client, attack, vial, onOutcome) {
   if (busy) return;
   busy = true;
-  mouth.dataset.state = "asking";
+  verdict.dataset.state = "asking";
   verdict.replaceChildren(
-    element("p", { class: "asking" }, "Asking the real validation code"),
+    element("p", { class: "asking" }, "Checking"),
     element("p", {}, attack.description));
-  mouth.scrollIntoView({ block: "nearest" });
   try {
     const result = await client.runAttack(attack.name);
-    vial.dataset.outcome = mouth.dataset.state = result.outcome;
+    vial.dataset.outcome = verdict.dataset.state = result.outcome;
     showVerdict(result);
     if (HANDLED.includes(result.outcome)) onOutcome(result.outcome);
   } catch (error) {
-    mouth.dataset.state = "failed";
+    verdict.dataset.state = "failed";
     verdict.replaceChildren(element("p", {}, error.message));
   } finally {
     busy = false;

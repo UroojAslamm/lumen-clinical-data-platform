@@ -109,7 +109,7 @@ void main() {
   float gather = ease(clamp(uGather * 1.6 - aSeed.w * 0.6, 0.0, 1.0));
   float turn = ring.x + uTime * 0.05 + (1.0 - gather) * 2.4;
   float swell = 1.0 + 0.012 * uPulse;
-  vec3 ringPosition = vec3(vec2(cos(turn), sin(turn)) * ring.y * swell, ring.z) * uRingScale;
+  vec3 ringPosition = orbit(vec3(vec2(cos(turn), sin(turn)) * ring.y * swell, ring.z), ring.y) * uRingScale;
   ringPosition.z -= ${RINGS_S.toFixed(1)};
   position3 = mix(position3, ringPosition, gather * onRing);
   float ringSize = 0.058 * uRingScale * step(0.01, onRing) * onRing;
@@ -118,9 +118,30 @@ void main() {
   vColour *= 1.0 + clamp(ring.z * 1.6, -0.3, 0.1) * gather * onRing; // pearls at the back of a rope lie in shade
   vSoft = clamp(ring.w - 1.0, 0.0, 1.0) * gather;
 
-  vCorner = position.xy * 2.0;
   vec4 view = viewMatrix * vec4(position3, 1.0);
-  view.xy += position.xy * 2.0 * size;
+  float depth = max(-view.z, 0.05);
+
+  // The pointer parts the stream like a finger in water: pearls slip aside, swirl, and light up.
+  vec2 lens = vec2(projectionMatrix[2][0], projectionMatrix[2][1]);
+  vec2 finger = depth * (uPointer.xy + lens) / vec2(projectionMatrix[0][0], projectionMatrix[1][1]);
+  vec2 away = view.xy - finger;
+  float reach = 0.34 * depth / projectionMatrix[1][1];
+  float touch = uPointer.z * exp(-dot(away, away) / (reach * reach));
+  vec2 outwards = away / max(length(away), 1e-4);
+  view.xy += (outwards * 0.8 + vec2(-outwards.y, outwards.x) * 0.5) * reach * touch;
+  vColour *= 1.0 + 0.45 * touch;
+  size *= 1.0 + 0.55 * touch;
+
+  // A fast ride draws each pearl out along its path.
+  vec3 before = (viewMatrix * vec4(position3 + vec3(0.0, 0.0, 1.0), 1.0)).xyz;
+  vec2 path = view.xy / depth - before.xy / max(-before.z, 0.05);
+  float pathLength = min(length(path), 0.8);
+  vec2 along = pathLength > 1e-4 ? normalize(path) : vec2(0.0, 1.0);
+  float stretch = 1.0 + min(5.0, abs(uRush) * 0.2 * pathLength * depth / max(size, 0.004));
+  vec2 corner = position.xy * 2.0;
+  vec2 across = vec2(along.y, -along.x);
+  vCorner = across * corner.x + along * corner.y;
+  view.xy += (across * corner.x + along * corner.y * stretch) * size;
   vWorld = position3;
   gl_Position = projectionMatrix * view;
 }`;

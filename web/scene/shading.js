@@ -17,6 +17,8 @@ export function createSharedUniforms() {
     uAim: { value: new Vector3(0, 0, -10) }, // the point the vessel vanishes into
     uHaze: { value: 14 },
     uQuiet: { value: new Vector4(0, 0, 0, 0) }, // calm area for text: x = left side, y = lower half
+    uPointer: { value: new Vector3(0, 0, 0) }, // where the visitor points, -1 to 1, and how strongly it is felt
+    uRush: { value: 0 }, // speed of the ride, -1 to 1
     uFrost: { value: 0 },
     uFade: { value: 0 },
     uResolution: { value: new Vector2(1, 1) },
@@ -26,7 +28,18 @@ export function createSharedUniforms() {
 export const commonGlsl = /* glsl */ `
 ${paletteGlsl}
 ${pathGlsl}
-uniform float uTime, uFlow, uHeart, uPulse, uCameraS, uWindowStart, uFront;
+uniform float uTime, uFlow, uHeart, uPulse, uCameraS, uWindowStart, uFront, uRush;
+uniform vec3 uPointer;
+
+// Every ring of the chamber hangs at its own depth, sways like a gyroscope and leans towards the pointer.
+vec3 orbit(vec3 p, float radius) {
+  float turnX = 0.10 * sin(uTime * 0.31 + radius * 2.3) - 0.24 * uPointer.y * uPointer.z;
+  float turnY = 0.14 * sin(uTime * 0.27 + radius * 1.7) + 0.30 * uPointer.x * uPointer.z;
+  p.yz = mat2(cos(turnX), sin(turnX), -sin(turnX), cos(turnX)) * p.yz;
+  p.xz = mat2(cos(turnY), sin(turnY), -sin(turnY), cos(turnY)) * p.xz;
+  p.z += (radius - 2.9) * 0.9;
+  return p;
+}
 float anonymity(float s) { return smoothstep(uFront - 0.9, uFront + 0.9, s); }`;
 
 export const surfaceGlsl = /* glsl */ `

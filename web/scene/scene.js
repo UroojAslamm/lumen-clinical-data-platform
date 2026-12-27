@@ -13,10 +13,12 @@ import { createSharedUniforms } from "./shading.js";
 import { createValve } from "./valve.js";
 import { createVessel } from "./vessel.js";
 
-const SPRING = 3.4; // how fast the camera follows the scroll position; lower feels heavier
+const SPRING = 4.4; // how fast the camera follows the scroll position; lower feels heavier
 const FADE_SECONDS = 0.28;
 const LEAST_REJECTED = 0.16; // below this share the rejected stream could not be seen
 const DEFENCE_CHAPTER = 4;
+const POINTER_SPEED = 5; // how fast the scene follows the pointer
+const FULL_RUSH = 11; // vessel length per second that counts as full speed
 
 function createRenderer(canvas) {
   const context = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -57,6 +59,8 @@ export function createScene(canvas, { reducedMotion = false, adaptive = true } =
   let still = STILLS[0]; // reduced motion: the picture to show next
   let fade = 0;
   let time = 0;
+  let lastS = null;
+  const finger = { x: 0, y: 0, strength: 0 }; // where the pointer really is
   let last = 0;
   let request = 0;
   let running = false;
@@ -77,9 +81,12 @@ export function createScene(canvas, { reducedMotion = false, adaptive = true } =
 
   function followScroll(dt) {
     // Critically damped spring: it follows without overshooting, like a body carried by a fluid.
-    const pull = SPRING * SPRING * (wanted - progress) - 2 * SPRING * velocity;
-    velocity += pull * dt;
-    progress += velocity * dt;
+    // Two half steps keep it stable when frames are slow.
+    for (let i = 0; i < 2; i++) {
+      const pull = SPRING * SPRING * (wanted - progress) - 2 * SPRING * velocity;
+      velocity += (pull * dt) / 2;
+      progress += (velocity * dt) / 2;
+    }
   }
 
   // Reduced motion: fade out, change the picture, fade in.
@@ -87,6 +94,20 @@ export function createScene(canvas, { reducedMotion = false, adaptive = true } =
     const step = dt / FADE_SECONDS;
     fade = still === progress ? Math.max(0, fade - step) : Math.min(1, fade + step);
     if (fade === 1) progress = still;
+  }
+
+  // Everything that reacts to the pointer or to speed reads these two smoothed values.
+  function feel(dt, s) {
+    const blend = 1 - Math.exp(-dt * POINTER_SPEED);
+    const pointer = shared.uPointer.value;
+    pointer.x += (finger.x - pointer.x) * blend;
+    pointer.y += (finger.y - pointer.y) * blend;
+    pointer.z += (finger.strength * (1 - frost) - pointer.z) * blend * 0.6;
+    if (dt > 0 && lastS !== null) {
+      const speed = Math.min(1, Math.max(-1, (s - lastS) / dt / FULL_RUSH));
+      shared.uRush.value += (speed - shared.uRush.value) * blend;
+    }
+    lastS = s;
   }
 
   function update(dt) {
@@ -105,7 +126,8 @@ export function createScene(canvas, { reducedMotion = false, adaptive = true } =
     shared.uFrost.value = frost;
     shared.uFade.value = Math.max(fade, defence.fade);
 
-    const view = journey.place(progress, time, beat.pulse);
+    const view = journey.place(progress, time, beat.pulse, shared.uPointer.value, shared.uRush.value);
+    if (!reducedMotion) feel(dt, view.travelled);
     pearls.uniforms.uGather.value = view.gather;
     pearls.uniforms.uRingScale.value = view.ringScale;
     pearls.update(dt);
@@ -120,8 +142,8 @@ export function createScene(canvas, { reducedMotion = false, adaptive = true } =
     request = 0;
     const elapsed = now - last;
     last = now;
-    // After a pause the elapsed time is meaningless, so one frame never counts as more than 50 ms.
-    update(Math.min(elapsed / 1000, 0.05));
+    // After a pause the elapsed time is meaningless, so one frame never counts as more than 120 ms.
+    update(Math.min(elapsed / 1000, 0.12));
     renderer.render(world, camera);
     if (adaptive && !reducedMotion) quality.record(elapsed);
     if (reducedMotion && settled()) running = false;
@@ -153,6 +175,19 @@ export function createScene(canvas, { reducedMotion = false, adaptive = true } =
     tile.redraw();
     wake();
   };
+  const onPointer = (event) => {
+    finger.x = (event.clientX / window.innerWidth) * 2 - 1;
+    finger.y = 1 - (event.clientY / window.innerHeight) * 2;
+    if (finger.strength === 0) shared.uPointer.value.set(finger.x, finger.y, shared.uPointer.value.z);
+    finger.strength = 1;
+  };
+  const onPointerGone = () => (finger.strength = 0);
+  const onFingerUp = (event) => event.pointerType === "touch" && onPointerGone();
+  window.addEventListener("pointermove", onPointer, { passive: true });
+  window.addEventListener("pointerdown", onPointer, { passive: true });
+  window.addEventListener("pointerup", onFingerUp);
+  window.addEventListener("pointercancel", onPointerGone);
+  document.documentElement.addEventListener("pointerleave", onPointerGone);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   document.addEventListener("visibilitychange", onVisibility);
@@ -191,6 +226,11 @@ export function createScene(canvas, { reducedMotion = false, adaptive = true } =
     dispose() {
       sleep();
       observer.disconnect();
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("pointerup", onFingerUp);
+      window.removeEventListener("pointercancel", onPointerGone);
+      document.documentElement.removeEventListener("pointerleave", onPointerGone);
       document.removeEventListener("visibilitychange", onVisibility);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);

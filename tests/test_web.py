@@ -52,7 +52,8 @@ def own_files(*suffixes: str) -> list[Path]:
 
 
 def test_page_text_has_no_numbers(page):
-    assert re.findall(r"\d+", " ".join(page.text)) == []
+    text = " ".join(page.text).replace("HbA1c", "")  # the name of a test, not a number
+    assert re.findall(r"\d+", text) == []
 
 
 def test_no_result_is_written_into_the_page_or_its_modules():
