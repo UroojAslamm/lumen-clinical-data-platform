@@ -43,6 +43,12 @@ const RULES = {
   string_pattern_mismatch: "Not a valid code",
 };
 
+/* The query checker answers in technical English, so the page says the same in plain words. */
+const QUERY_PROBLEMS = {
+  extra_forbidden: "The question has no place for this field, so it is refused before any data is read.",
+  string_pattern_mismatch: "A code may hold only letters, digits and hyphens.",
+};
+
 const OPERATORS = { ">=": "at or above", "<=": "at or below", ">": "above", "<": "below" };
 
 const REFUSALS = {
@@ -69,6 +75,9 @@ export function refusalReason(message) {
   const reason = message.replace(/^Refused:\s*/, "");
   return reason.charAt(0).toUpperCase() + reason.slice(1);
 }
+
+/** The reason of an attack result. */
+export const attackReason = ({ rule, reason }) => QUERY_PROBLEMS[rule] ?? refusalReason(reason);
 
 /** The name of a diagnosis or lab test, without the type that the source adds in brackets. */
 export const optionName = ({ code, name }) =>

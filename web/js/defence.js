@@ -1,7 +1,7 @@
 /* The rack of bad inputs. Each vial calls the real validation code and shows what it says. */
 
 import { byId, element } from "./dom.js";
-import { refusalReason, ruleName } from "./words.js";
+import { attackReason, ruleName } from "./words.js";
 
 const DRAG_START = 6; // pixels; a shorter movement is a click
 const HANDLED = ["blocked", "removed", "repaired", "flagged", "refused"];
@@ -45,12 +45,13 @@ async function runAttack(client, attack, vial, onOutcome) {
   }
 }
 
-function showVerdict({ input, outcome, rule, reason }) {
+function showVerdict(result) {
+  const { input, outcome, rule } = result;
   verdict.replaceChildren(
     element("p", { class: "input" }, input),
     element("p", { class: "outcome" }, HEADLINES[outcome] ?? outcome),
     element("p", { class: "rule" }, rule && ruleName(rule)),
-    element("p", {}, refusalReason(reason)));
+    element("p", {}, attackReason(result)));
 }
 
 /* For mouse and pen. A finger scrolls the page instead, and a tap is a click. */

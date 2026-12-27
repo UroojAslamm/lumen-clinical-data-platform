@@ -29,12 +29,17 @@ float ease(float t) { return t * t * (3.0 - 2.0 * t); }
 vec3 strandPosition(float s, vec2 jitter) {
   vec3 intake = INTAKES[int(aSeed.z * 4.0)];
   float past = s - intake.x;
-  if (past < 0.0) return sidePoint(intake, -past) + vec3(jitter * 0.26, jitter.x * 0.26);
-  vec3 main = vesselAt(s);
-  float angle = intake.y + past * 0.42;
-  float reach = main.z * mix(1.0, 0.52, smoothstep(0.0, 2.6, past));
-  float spread = mix(0.26, 0.36, smoothstep(0.0, 7.0, past)) * main.z / 1.55;
-  return vec3(main.xy + vec2(cos(angle), sin(angle)) * reach + jitter * spread, -s);
+  vec3 place;
+  if (past < 0.0) {
+    place = sidePoint(intake, -past) + vec3(jitter * 0.26, jitter.x * 0.26);
+  } else {
+    vec3 main = vesselAt(s);
+    float angle = intake.y + past * 0.42;
+    float reach = main.z * mix(1.0, 0.52, smoothstep(0.0, 2.6, past));
+    float spread = mix(0.26, 0.36, smoothstep(0.0, 7.0, past)) * main.z / 1.55;
+    place = vec3(main.xy + vec2(cos(angle), sin(angle)) * reach + jitter * spread, -s);
+  }
+  return place;
 }
 
 vec3 freePosition(float s) {
