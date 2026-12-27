@@ -1,0 +1,539 @@
+[
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.7,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "answered",
+   "count": 66
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "59621000"
+   },
+   "drug": {
+    "ingredient": "lisinopril",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "8480-6",
+    "op": ">",
+    "value": 140,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "answered",
+   "count": 116
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 6.5,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "small_count",
+   "message": "Refused: fewer than ten patients match, so a count could point to a person."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">=",
+    "value": 5.7,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "differencing",
+   "message": "Refused: together with an earlier answer, this would isolate a few people."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "answered",
+   "count": 114
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.5,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "differencing",
+   "message": "Refused: together with an earlier answer, this would isolate a few people."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 6,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "answered",
+   "count": 36
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 6.2,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "small_count",
+   "message": "Refused: fewer than ten patients match, so a count could point to a person."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 6.4,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "small_count",
+   "message": "Refused: fewer than ten patients match, so a count could point to a person."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 7,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "small_count",
+   "message": "Refused: fewer than ten patients match, so a count could point to a person."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 8,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "small_count",
+   "message": "Refused: fewer than ten patients match, so a count could point to a person."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.7,
+    "when": "any"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "differencing",
+   "message": "Refused: together with an earlier answer, this would isolate a few people."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.7,
+    "when": "same_day_or_after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "differencing",
+   "message": "Refused: together with an earlier answer, this would isolate a few people."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 0,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.7,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "answered",
+   "count": 66
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 30,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.7,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "differencing",
+   "message": "Refused: together with an earlier answer, this would isolate a few people."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 40,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.7,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "answered",
+   "count": 36
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 50,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.7,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "small_count",
+   "message": "Refused: fewer than ten patients match, so a count could point to a person."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 60,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.7,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "small_count",
+   "message": "Refused: fewer than ten patients match, so a count could point to a person."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 65,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.7,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "small_count",
+   "message": "Refused: fewer than ten patients match, so a count could point to a person."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 70,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.7,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "refused",
+   "rule": "small_count",
+   "message": "Refused: fewer than ten patients match, so a count could point to a person."
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   },
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18
+  },
+  "result": {
+   "status": "answered",
+   "count": 215
+  }
+ },
+ {
+  "query": {
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18,
+   "lab": {
+    "code": "4548-4",
+    "op": ">",
+    "value": 5.7,
+    "when": "after_first_drug"
+   }
+  },
+  "result": {
+   "status": "answered",
+   "count": 66
+  }
+ },
+ {
+  "query": {
+   "drug": {
+    "ingredient": "metformin",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18
+  },
+  "result": {
+   "status": "answered",
+   "count": 215
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "44054006"
+   }
+  },
+  "result": {
+   "status": "answered",
+   "count": 382
+  }
+ },
+ {
+  "query": {
+   "diagnosis": {
+    "code": "59621000"
+   }
+  },
+  "result": {
+   "status": "answered",
+   "count": 549
+  }
+ },
+ {
+  "query": {
+   "drug": {
+    "ingredient": "lisinopril",
+    "form": "any"
+   },
+   "min_age_at_drug_start": 18
+  },
+  "result": {
+   "status": "answered",
+   "count": 393
+  }
+ }
+]

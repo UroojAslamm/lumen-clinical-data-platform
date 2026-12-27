@@ -44,7 +44,8 @@ client.mode;                   // "live" or "static"
 ```
 
 `<html data-mode="static">` switches the client to recorded files in `demo/`, for GitHub Pages. The page then shows a
-clear label, and only the recorded questions can be asked.
+clear label, and only the recorded questions can be asked. `python tools/make_demo.py` records them and copies the app
+to `docs/app/`. Run it again after every change in `web/`; a test compares the two folders.
 
 ## Rules
 

@@ -1,0 +1,189 @@
+[
+ {
+  "name": "hba1c_other_unit",
+  "title": "HbA1c in another unit",
+  "description": "A lab reports HbA1c in mmol/mol instead of percent.",
+  "result": {
+   "input": "HbA1c result with UNITS changed to mmol/mol (the number is now read as mmol/mol)",
+   "outcome": "repaired",
+   "rule": "unit_converted",
+   "reason": "The value was converted to the standard unit for the test."
+  }
+ },
+ {
+  "name": "hba1c_unknown_unit",
+  "title": "HbA1c in an unknown unit",
+  "description": "A result arrives in a unit that nobody documented.",
+  "result": {
+   "input": "HbA1c result with UNITS changed to widgets",
+   "outcome": "blocked",
+   "rule": "unknown_unit",
+   "reason": "There is no documented conversion for this test and unit."
+  }
+ },
+ {
+  "name": "impossible_value",
+  "title": "Impossible HbA1c value",
+  "description": "A typing error turns a normal result into one that no person can have.",
+  "result": {
+   "input": "HbA1c result with VALUE changed to 570",
+   "outcome": "blocked",
+   "rule": "impossible_value",
+   "reason": "The value is not physically possible in its unit."
+  }
+ },
+ {
+  "name": "impossible_date",
+  "title": "Impossible date",
+  "description": "A result is dated on a day that does not exist.",
+  "result": {
+   "input": "HbA1c result with DATE changed to 2019-02-30",
+   "outcome": "blocked",
+   "rule": "bad_date",
+   "reason": "The date is not a real calendar date in YYYY-MM-DD form."
+  }
+ },
+ {
+  "name": "future_date",
+  "title": "Date in the future",
+  "description": "A result is dated long after today.",
+  "result": {
+   "input": "HbA1c result with DATE changed to 2999-01-01",
+   "outcome": "blocked",
+   "rule": "future_date",
+   "reason": "The date is later than the day of the run."
+  }
+ },
+ {
+  "name": "before_birth",
+  "title": "Prescription before birth",
+  "description": "A false early prescription would change the age at first metformin.",
+  "result": {
+   "input": "Metformin prescription with START changed to the day before the patient was born",
+   "outcome": "blocked",
+   "rule": "before_birth",
+   "reason": "The event is dated before the patient was born."
+  }
+ },
+ {
+  "name": "unknown_patient",
+  "title": "Unknown patient",
+  "description": "A result belongs to an ID that is not in patients.csv.",
+  "result": {
+   "input": "HbA1c result with PATIENT changed to a new random ID",
+   "outcome": "blocked",
+   "rule": "unknown_patient",
+   "reason": "The patient ID is not in any readable row of patients.csv."
+  }
+ },
+ {
+  "name": "exact_duplicate",
+  "title": "Exact duplicate",
+  "description": "The same row is delivered twice.",
+  "result": {
+   "input": "HbA1c result repeated with no change",
+   "outcome": "removed",
+   "rule": "exact_duplicate",
+   "reason": "An identical row appears earlier in the file."
+  }
+ },
+ {
+  "name": "blank_patient",
+  "title": "Blank patient",
+  "description": "A result does not say who it belongs to.",
+  "result": {
+   "input": "HbA1c result with PATIENT left blank",
+   "outcome": "blocked",
+   "rule": "missing_required",
+   "reason": "The patient, code or start date is blank."
+  }
+ },
+ {
+  "name": "stop_before_start",
+  "title": "Stop before start",
+  "description": "A prescription ends before it begins.",
+  "result": {
+   "input": "Metformin prescription with STOP changed to 1900-01-01",
+   "outcome": "repaired",
+   "rule": "stop_before_start",
+   "reason": "The stop date is before the start, so it was cleared."
+  }
+ },
+ {
+  "name": "missing_field",
+  "title": "Row with a missing field",
+  "description": "A row is cut short, so its columns can no longer be trusted.",
+  "result": {
+   "input": "HbA1c result without its last field, TYPE",
+   "outcome": "blocked",
+   "rule": "malformed_row",
+   "reason": "The row does not have the same number of fields as the header."
+  }
+ },
+ {
+  "name": "sql_in_data",
+  "title": "SQL hidden in a result",
+  "description": "A result field holds a command that tries to delete a table.",
+  "result": {
+   "input": "HbA1c result with VALUE changed to '); DROP TABLE patients; --",
+   "outcome": "flagged",
+   "rule": "not_a_number",
+   "reason": "The result is marked numeric but is not a number. Kept as text."
+  }
+ },
+ {
+  "name": "small_group",
+  "title": "Question about a few people",
+  "description": "A count for a rare diagnosis could point to a person.",
+  "result": {
+   "input": "Query for a diagnosis that fewer than ten patients have",
+   "outcome": "refused",
+   "rule": "small_count",
+   "reason": "Refused: fewer than ten patients match, so a count could point to a person."
+  }
+ },
+ {
+  "name": "differencing",
+  "title": "Two questions, one subtraction",
+  "description": "Each answer is allowed alone, but subtracting them would isolate a few people.",
+  "result": {
+   "input": "Query for metformin from a minimum age, then again with the age one year higher",
+   "outcome": "refused",
+   "rule": "differencing",
+   "reason": "Refused: together with an earlier answer, this would isolate a few people."
+  }
+ },
+ {
+  "name": "sql_in_query",
+  "title": "SQL injection in a code",
+  "description": "A diagnosis code tries to widen the query to everyone.",
+  "result": {
+   "input": "Query with the diagnosis code x' OR '1'='1",
+   "outcome": "refused",
+   "rule": "string_pattern_mismatch",
+   "reason": "String should match pattern '^[A-Za-z0-9][A-Za-z0-9-]*$'"
+  }
+ },
+ {
+  "name": "unknown_field",
+  "title": "Request for names",
+  "description": "A valid query asks for extra columns.",
+  "result": {
+   "input": "Query with the extra field columns: [FIRST, LAST]",
+   "outcome": "refused",
+   "rule": "extra_forbidden",
+   "reason": "Extra inputs are not permitted"
+  }
+ },
+ {
+  "name": "free_sql",
+  "title": "Free SQL",
+  "description": "Someone sends their own SQL instead of a query.",
+  "result": {
+   "input": "Query with only the field sql: SELECT * FROM patients",
+   "outcome": "refused",
+   "rule": "extra_forbidden",
+   "reason": "Extra inputs are not permitted"
+  }
+ }
+]

@@ -1,0 +1,1106 @@
+{
+ "diagnoses": [
+  {
+   "code": "22325002",
+   "name": "Abnormal gait (finding)"
+  },
+  {
+   "code": "75498004",
+   "name": "Acute bacterial sinusitis (disorder)"
+  },
+  {
+   "code": "10509002",
+   "name": "Acute bronchitis (disorder)"
+  },
+  {
+   "code": "195662009",
+   "name": "Acute viral pharyngitis (disorder)"
+  },
+  {
+   "code": "7200002",
+   "name": "Alcoholism"
+  },
+  {
+   "code": "26929004",
+   "name": "Alzheimer's disease (disorder)"
+  },
+  {
+   "code": "271737000",
+   "name": "Anemia (disorder)"
+  },
+  {
+   "code": "198992004",
+   "name": "Antepartum eclampsia"
+  },
+  {
+   "code": "74400008",
+   "name": "Appendicitis"
+  },
+  {
+   "code": "24079001",
+   "name": "Atopic dermatitis"
+  },
+  {
+   "code": "49436004",
+   "name": "Atrial Fibrillation"
+  },
+  {
+   "code": "6072007",
+   "name": "Bleeding from anus"
+  },
+  {
+   "code": "35999006",
+   "name": "Blighted ovum"
+  },
+  {
+   "code": "162864005",
+   "name": "Body mass index 30+ - obesity (finding)"
+  },
+  {
+   "code": "408512008",
+   "name": "Body mass index 40+ - severely obese (finding)"
+  },
+  {
+   "code": "262574004",
+   "name": "Bullet wound"
+  },
+  {
+   "code": "92691004",
+   "name": "Carcinoma in situ of prostate (disorder)"
+  },
+  {
+   "code": "410429000",
+   "name": "Cardiac Arrest"
+  },
+  {
+   "code": "88805009",
+   "name": "Chronic congestive heart failure (disorder)"
+  },
+  {
+   "code": "124171000119105",
+   "name": "Chronic intractable migraine without aura"
+  },
+  {
+   "code": "431855005",
+   "name": "Chronic kidney disease stage 1 (disorder)"
+  },
+  {
+   "code": "431856006",
+   "name": "Chronic kidney disease stage 2 (disorder)"
+  },
+  {
+   "code": "185086009",
+   "name": "Chronic obstructive bronchitis (disorder)"
+  },
+  {
+   "code": "82423001",
+   "name": "Chronic pain"
+  },
+  {
+   "code": "40055000",
+   "name": "Chronic sinusitis (disorder)"
+  },
+  {
+   "code": "359817006",
+   "name": "Closed fracture of hip"
+  },
+  {
+   "code": "62564004",
+   "name": "Concussion with loss of consciousness"
+  },
+  {
+   "code": "62106007",
+   "name": "Concussion with no loss of consciousness"
+  },
+  {
+   "code": "53741008",
+   "name": "Coronary Heart Disease"
+  },
+  {
+   "code": "38822007",
+   "name": "Cystitis"
+  },
+  {
+   "code": "44054006",
+   "name": "Diabetes"
+  },
+  {
+   "code": "127013003",
+   "name": "Diabetic renal disease (disorder)"
+  },
+  {
+   "code": "422034002",
+   "name": "Diabetic retinopathy associated with type II diabetes mellitus (disorder)"
+  },
+  {
+   "code": "55680006",
+   "name": "Drug overdose"
+  },
+  {
+   "code": "8011004",
+   "name": "Dysarthria (finding)"
+  },
+  {
+   "code": "84757009",
+   "name": "Epilepsy"
+  },
+  {
+   "code": "301011002",
+   "name": "Escherichia coli urinary tract infection"
+  },
+  {
+   "code": "370247008",
+   "name": "Facial laceration"
+  },
+  {
+   "code": "230265002",
+   "name": "Familial Alzheimer's disease of early onset (disorder)"
+  },
+  {
+   "code": "156073000",
+   "name": "Fetus with unknown complication"
+  },
+  {
+   "code": "403190006",
+   "name": "First degree burn"
+  },
+  {
+   "code": "16114001",
+   "name": "Fracture of ankle"
+  },
+  {
+   "code": "58150001",
+   "name": "Fracture of clavicle"
+  },
+  {
+   "code": "65966004",
+   "name": "Fracture of forearm"
+  },
+  {
+   "code": "33737001",
+   "name": "Fracture of rib"
+  },
+  {
+   "code": "263102004",
+   "name": "Fracture subluxation of wrist"
+  },
+  {
+   "code": "90560007",
+   "name": "Gout"
+  },
+  {
+   "code": "428251008",
+   "name": "History of appendectomy"
+  },
+  {
+   "code": "429007001",
+   "name": "History of cardiac arrest (situation)"
+  },
+  {
+   "code": "399211009",
+   "name": "History of myocardial infarction (situation)"
+  },
+  {
+   "code": "703151001",
+   "name": "History of single seizure (situation)"
+  },
+  {
+   "code": "80394007",
+   "name": "Hyperglycemia (disorder)"
+  },
+  {
+   "code": "55822004",
+   "name": "Hyperlipidemia"
+  },
+  {
+   "code": "59621000",
+   "name": "Hypertension"
+  },
+  {
+   "code": "302870006",
+   "name": "Hypertriglyceridemia (disorder)"
+  },
+  {
+   "code": "83664006",
+   "name": "Idiopathic atrophic hypothyroidism"
+  },
+  {
+   "code": "196416002",
+   "name": "Impacted molars"
+  },
+  {
+   "code": "386806002",
+   "name": "Impaired cognition (finding)"
+  },
+  {
+   "code": "444470001",
+   "name": "Injury of anterior cruciate ligament"
+  },
+  {
+   "code": "307731004",
+   "name": "Injury of tendon of the rotator cuff of shoulder"
+  },
+  {
+   "code": "284551006",
+   "name": "Laceration of foot"
+  },
+  {
+   "code": "283371005",
+   "name": "Laceration of forearm"
+  },
+  {
+   "code": "284549007",
+   "name": "Laceration of hand"
+  },
+  {
+   "code": "283385000",
+   "name": "Laceration of thigh"
+  },
+  {
+   "code": "201834006",
+   "name": "Localized  primary osteoarthritis of the hand"
+  },
+  {
+   "code": "97331000119101",
+   "name": "Macular edema and retinopathy due to type 2 diabetes mellitus (disorder)"
+  },
+  {
+   "code": "370143000",
+   "name": "Major depression disorder"
+  },
+  {
+   "code": "254837009",
+   "name": "Malignant neoplasm of breast (disorder)"
+  },
+  {
+   "code": "363406005",
+   "name": "Malignant tumor of colon"
+  },
+  {
+   "code": "237602007",
+   "name": "Metabolic syndrome X (disorder)"
+  },
+  {
+   "code": "314994000",
+   "name": "Metastasis from malignant tumor of prostate (disorder)"
+  },
+  {
+   "code": "90781000119102",
+   "name": "Microalbuminuria due to type 2 diabetes mellitus (disorder)"
+  },
+  {
+   "code": "19169002",
+   "name": "Miscarriage in first trimester"
+  },
+  {
+   "code": "249944006",
+   "name": "Monoparesis - arm (disorder)"
+  },
+  {
+   "code": "22298006",
+   "name": "Myocardial Infarction"
+  },
+  {
+   "code": "126906006",
+   "name": "Neoplasm of prostate"
+  },
+  {
+   "code": "368581000119106",
+   "name": "Neuropathy due to type 2 diabetes mellitus (disorder)"
+  },
+  {
+   "code": "424132000",
+   "name": "Non-small cell carcinoma of lung  TNM stage 1 (disorder)"
+  },
+  {
+   "code": "254637007",
+   "name": "Non-small cell lung cancer (disorder)"
+  },
+  {
+   "code": "1551000119108",
+   "name": "Nonproliferative diabetic retinopathy due to type 2 diabetes mellitus (disorder)"
+  },
+  {
+   "code": "72892002",
+   "name": "Normal pregnancy"
+  },
+  {
+   "code": "309557009",
+   "name": "Numbness of face (finding)"
+  },
+  {
+   "code": "5602001",
+   "name": "Opioid abuse (disorder)"
+  },
+  {
+   "code": "239872002",
+   "name": "Osteoarthritis of hip"
+  },
+  {
+   "code": "239873007",
+   "name": "Osteoarthritis of knee"
+  },
+  {
+   "code": "64859006",
+   "name": "Osteoporosis (disorder)"
+  },
+  {
+   "code": "65363002",
+   "name": "Otitis media"
+  },
+  {
+   "code": "109838007",
+   "name": "Overlapping malignant neoplasm of colon"
+  },
+  {
+   "code": "443165006",
+   "name": "Pathological fracture due to osteoporosis (disorder)"
+  },
+  {
+   "code": "446096008",
+   "name": "Perennial allergic rhinitis"
+  },
+  {
+   "code": "232353008",
+   "name": "Perennial allergic rhinitis with seasonal variation"
+  },
+  {
+   "code": "233604007",
+   "name": "Pneumonia"
+  },
+  {
+   "code": "68496003",
+   "name": "Polyp of colon"
+  },
+  {
+   "code": "15777000",
+   "name": "Prediabetes"
+  },
+  {
+   "code": "398254007",
+   "name": "Preeclampsia"
+  },
+  {
+   "code": "95417003",
+   "name": "Primary fibromyalgia syndrome"
+  },
+  {
+   "code": "93761005",
+   "name": "Primary malignant neoplasm of colon"
+  },
+  {
+   "code": "1501000119109",
+   "name": "Proliferative diabetic retinopathy due to type II diabetes mellitus (disorder)"
+  },
+  {
+   "code": "236077008",
+   "name": "Protracted diarrhea"
+  },
+  {
+   "code": "87433001",
+   "name": "Pulmonary emphysema (disorder)"
+  },
+  {
+   "code": "713197008",
+   "name": "Recurrent rectal polyp"
+  },
+  {
+   "code": "197927001",
+   "name": "Recurrent urinary tract infection"
+  },
+  {
+   "code": "69896004",
+   "name": "Rheumatoid arthritis"
+  },
+  {
+   "code": "47693006",
+   "name": "Rupture of appendix"
+  },
+  {
+   "code": "403191005",
+   "name": "Second degree burn"
+  },
+  {
+   "code": "128613002",
+   "name": "Seizure disorder"
+  },
+  {
+   "code": "27942005",
+   "name": "Shock (disorder)"
+  },
+  {
+   "code": "723857007",
+   "name": "Silent micro-hemorrhage of brain (disorder)"
+  },
+  {
+   "code": "36971009",
+   "name": "Sinusitis (disorder)"
+  },
+  {
+   "code": "449868002",
+   "name": "Smokes tobacco daily"
+  },
+  {
+   "code": "44465007",
+   "name": "Sprain of ankle"
+  },
+  {
+   "code": "70704007",
+   "name": "Sprain of wrist"
+  },
+  {
+   "code": "43878008",
+   "name": "Streptococcal sore throat (disorder)"
+  },
+  {
+   "code": "230690007",
+   "name": "Stroke"
+  },
+  {
+   "code": "162573006",
+   "name": "Suspected lung cancer (situation)"
+  },
+  {
+   "code": "239720000",
+   "name": "Tear of meniscus of knee"
+  },
+  {
+   "code": "79586000",
+   "name": "Tubal pregnancy"
+  },
+  {
+   "code": "444814009",
+   "name": "Viral sinusitis (disorder)"
+  },
+  {
+   "code": "39848009",
+   "name": "Whiplash injury to neck"
+  }
+ ],
+ "drugs": [
+  {
+   "name": "acetaminophen"
+  },
+  {
+   "name": "albuterol"
+  },
+  {
+   "name": "alendronic acid"
+  },
+  {
+   "name": "allopurinol"
+  },
+  {
+   "name": "alteplase"
+  },
+  {
+   "name": "amiodarone"
+  },
+  {
+   "name": "amlodipine"
+  },
+  {
+   "name": "amoxicillin"
+  },
+  {
+   "name": "aspirin"
+  },
+  {
+   "name": "atorvastatin"
+  },
+  {
+   "name": "atropine"
+  },
+  {
+   "name": "calcium carbonate"
+  },
+  {
+   "name": "captopril"
+  },
+  {
+   "name": "carbamazepine"
+  },
+  {
+   "name": "carvedilol"
+  },
+  {
+   "name": "cefuroxime"
+  },
+  {
+   "name": "chlorpheniramine"
+  },
+  {
+   "name": "cholecalciferol"
+  },
+  {
+   "name": "cisplatin"
+  },
+  {
+   "name": "clavulanate"
+  },
+  {
+   "name": "clonazepam"
+  },
+  {
+   "name": "clopidogrel"
+  },
+  {
+   "name": "dextromethorphan"
+  },
+  {
+   "name": "diazepam"
+  },
+  {
+   "name": "dienogest"
+  },
+  {
+   "name": "digoxin"
+  },
+  {
+   "name": "diphenhydramine"
+  },
+  {
+   "name": "docetaxel"
+  },
+  {
+   "name": "donepezil"
+  },
+  {
+   "name": "doxylamine"
+  },
+  {
+   "name": "drospirenone"
+  },
+  {
+   "name": "epinephrine"
+  },
+  {
+   "name": "epoetin alfa"
+  },
+  {
+   "name": "estradiol"
+  },
+  {
+   "name": "ethinyl estradiol"
+  },
+  {
+   "name": "etonogestrel"
+  },
+  {
+   "name": "ferrous sulfate"
+  },
+  {
+   "name": "fexofenadine"
+  },
+  {
+   "name": "fluticasone"
+  },
+  {
+   "name": "furosemide"
+  },
+  {
+   "name": "galantamine"
+  },
+  {
+   "name": "hydrochlorothiazide"
+  },
+  {
+   "name": "hydrocodone"
+  },
+  {
+   "name": "hydrocortisone"
+  },
+  {
+   "name": "ibuprofen"
+  },
+  {
+   "name": "insulin isophane"
+  },
+  {
+   "name": "insulin regular"
+  },
+  {
+   "name": "leucovorin"
+  },
+  {
+   "name": "leuprolide"
+  },
+  {
+   "name": "levonorgestrel"
+  },
+  {
+   "name": "levothyroxine"
+  },
+  {
+   "name": "lisinopril"
+  },
+  {
+   "name": "loratadine"
+  },
+  {
+   "name": "losartan"
+  },
+  {
+   "name": "medroxyprogesterone"
+  },
+  {
+   "name": "memantine"
+  },
+  {
+   "name": "meperidine"
+  },
+  {
+   "name": "mestranol"
+  },
+  {
+   "name": "metformin"
+  },
+  {
+   "name": "naproxen"
+  },
+  {
+   "name": "nicotine"
+  },
+  {
+   "name": "nitrofurantoin"
+  },
+  {
+   "name": "nitroglycerin"
+  },
+  {
+   "name": "norelgestromin"
+  },
+  {
+   "name": "norethindrone"
+  },
+  {
+   "name": "norethynodrel"
+  },
+  {
+   "name": "norgestimate"
+  },
+  {
+   "name": "oxaliplatin"
+  },
+  {
+   "name": "oxycodone"
+  },
+  {
+   "name": "paclitaxel"
+  },
+  {
+   "name": "penicillin v"
+  },
+  {
+   "name": "phenazopyridine"
+  },
+  {
+   "name": "sacubitril"
+  },
+  {
+   "name": "salmeterol"
+  },
+  {
+   "name": "sertraline"
+  },
+  {
+   "name": "simvastatin"
+  },
+  {
+   "name": "tacrine"
+  },
+  {
+   "name": "valsartan"
+  },
+  {
+   "name": "verapamil"
+  },
+  {
+   "name": "vitamin b12"
+  },
+  {
+   "name": "vitamin k"
+  },
+  {
+   "name": "warfarin"
+  }
+ ],
+ "labs": [
+  {
+   "code": "1742-6",
+   "name": "Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma"
+  },
+  {
+   "code": "1751-7",
+   "name": "Albumin [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "6768-6",
+   "name": "Alkaline phosphatase [Enzymatic activity/volume] in Serum or Plasma"
+  },
+  {
+   "code": "6095-4",
+   "name": "American house dust mite IgE Ab in Serum"
+  },
+  {
+   "code": "1920-8",
+   "name": "Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma"
+  },
+  {
+   "code": "1975-2",
+   "name": "Bilirubin.total [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "20505-4",
+   "name": "Bilirubin.total [Mass/volume] in Urine by Test strip"
+  },
+  {
+   "code": "8302-2",
+   "name": "Body Height"
+  },
+  {
+   "code": "39156-5",
+   "name": "Body Mass Index"
+  },
+  {
+   "code": "29463-7",
+   "name": "Body Weight"
+  },
+  {
+   "code": "59576-9",
+   "name": "Body mass index (BMI) [Percentile] Per age and gender"
+  },
+  {
+   "code": "8310-5",
+   "name": "Body temperature"
+  },
+  {
+   "code": "49765-1",
+   "name": "Calcium"
+  },
+  {
+   "code": "17861-6",
+   "name": "Calcium [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "20565-8",
+   "name": "Carbon Dioxide"
+  },
+  {
+   "code": "2028-9",
+   "name": "Carbon dioxide  total [Moles/volume] in Serum or Plasma"
+  },
+  {
+   "code": "6833-8",
+   "name": "Cat dander IgE Ab in Serum"
+  },
+  {
+   "code": "2069-3",
+   "name": "Chloride"
+  },
+  {
+   "code": "2075-0",
+   "name": "Chloride [Moles/volume] in Serum or Plasma"
+  },
+  {
+   "code": "6075-6",
+   "name": "Cladosporium herbarum IgE Ab in Serum"
+  },
+  {
+   "code": "6082-2",
+   "name": "Codfish IgE Ab in Serum"
+  },
+  {
+   "code": "6085-5",
+   "name": "Common Ragweed IgE Ab in Serum"
+  },
+  {
+   "code": "7258-7",
+   "name": "Cow milk IgE Ab in Serum"
+  },
+  {
+   "code": "38483-4",
+   "name": "Creatinine"
+  },
+  {
+   "code": "2160-0",
+   "name": "Creatinine [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "38265-5",
+   "name": "DXA [T-score] Bone density"
+  },
+  {
+   "code": "8462-4",
+   "name": "Diastolic Blood Pressure"
+  },
+  {
+   "code": "6106-9",
+   "name": "Egg white IgE Ab in Serum"
+  },
+  {
+   "code": "21000-5",
+   "name": "Erythrocyte distribution width [Entitic volume] by Automated count"
+  },
+  {
+   "code": "788-0",
+   "name": "Erythrocyte distribution width [Ratio] by Automated count"
+  },
+  {
+   "code": "789-8",
+   "name": "Erythrocytes [#/volume] in Blood by Automated count"
+  },
+  {
+   "code": "33914-3",
+   "name": "Estimated Glomerular Filtration Rate"
+  },
+  {
+   "code": "19926-5",
+   "name": "FEV1/FVC"
+  },
+  {
+   "code": "2276-4",
+   "name": "Ferritin [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "10834-0",
+   "name": "Globulin [Mass/volume] in Serum by calculation"
+  },
+  {
+   "code": "2339-0",
+   "name": "Glucose"
+  },
+  {
+   "code": "2345-7",
+   "name": "Glucose [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "5792-7",
+   "name": "Glucose [Mass/volume] in Urine by Test strip"
+  },
+  {
+   "code": "9843-4",
+   "name": "Head Occipital-frontal circumference"
+  },
+  {
+   "code": "8867-4",
+   "name": "Heart rate"
+  },
+  {
+   "code": "20570-8",
+   "name": "Hematocrit [Volume Fraction] of Blood"
+  },
+  {
+   "code": "4544-3",
+   "name": "Hematocrit [Volume Fraction] of Blood by Automated count"
+  },
+  {
+   "code": "4548-4",
+   "name": "Hemoglobin A1c/Hemoglobin.total in Blood"
+  },
+  {
+   "code": "718-7",
+   "name": "Hemoglobin [Mass/volume] in Blood"
+  },
+  {
+   "code": "57905-2",
+   "name": "Hemoglobin.gastrointestinal [Presence] in Stool by Immunologic method"
+  },
+  {
+   "code": "2085-9",
+   "name": "High Density Lipoprotein Cholesterol"
+  },
+  {
+   "code": "46240-8",
+   "name": "History of Hospitalizations+Outpatient visits"
+  },
+  {
+   "code": "6844-5",
+   "name": "Honey bee IgE Ab in Serum"
+  },
+  {
+   "code": "2498-4",
+   "name": "Iron [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "2500-7",
+   "name": "Iron binding capacity [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "2502-3",
+   "name": "Iron saturation [Mass Fraction] in Serum or Plasma"
+  },
+  {
+   "code": "5797-6",
+   "name": "Ketones [Mass/volume] in Urine by Test strip"
+  },
+  {
+   "code": "6158-0",
+   "name": "Latex IgE Ab in Serum"
+  },
+  {
+   "code": "10230-1",
+   "name": "Left ventricular Ejection fraction"
+  },
+  {
+   "code": "6690-2",
+   "name": "Leukocytes [#/volume] in Blood by Automated count"
+  },
+  {
+   "code": "18262-6",
+   "name": "Low Density Lipoprotein Cholesterol"
+  },
+  {
+   "code": "785-6",
+   "name": "MCH [Entitic mass] by Automated count"
+  },
+  {
+   "code": "786-4",
+   "name": "MCHC [Mass/volume] by Automated count"
+  },
+  {
+   "code": "787-2",
+   "name": "MCV [Entitic volume] by Automated count"
+  },
+  {
+   "code": "19123-9",
+   "name": "Magnesium [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "14959-1",
+   "name": "Microalbumin Creatinine Ratio"
+  },
+  {
+   "code": "33762-6",
+   "name": "NT-proBNP"
+  },
+  {
+   "code": "2708-6",
+   "name": "Oxygen saturation in Arterial blood"
+  },
+  {
+   "code": "72514-3",
+   "name": "Pain severity - 0-10 verbal numeric rating [Score] - Reported"
+  },
+  {
+   "code": "6206-7",
+   "name": "Peanut IgE Ab in Serum"
+  },
+  {
+   "code": "32207-3",
+   "name": "Platelet distribution width [Entitic volume] in Blood by Automated count"
+  },
+  {
+   "code": "32623-1",
+   "name": "Platelet mean volume [Entitic volume] in Blood by Automated count"
+  },
+  {
+   "code": "777-3",
+   "name": "Platelets [#/volume] in Blood by Automated count"
+  },
+  {
+   "code": "33756-8",
+   "name": "Polyp size greatest dimension by CAP cancer protocols"
+  },
+  {
+   "code": "6298-4",
+   "name": "Potassium"
+  },
+  {
+   "code": "2823-3",
+   "name": "Potassium [Moles/volume] in Serum or Plasma"
+  },
+  {
+   "code": "2857-1",
+   "name": "Prostate specific Ag [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "2885-2",
+   "name": "Protein [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "5804-0",
+   "name": "Protein [Mass/volume] in Urine by Test strip"
+  },
+  {
+   "code": "9279-1",
+   "name": "Respiratory rate"
+  },
+  {
+   "code": "6246-3",
+   "name": "Shrimp IgE Ab in Serum"
+  },
+  {
+   "code": "33728-7",
+   "name": "Size.maximum dimension in Tumor"
+  },
+  {
+   "code": "2947-0",
+   "name": "Sodium"
+  },
+  {
+   "code": "2951-2",
+   "name": "Sodium [Moles/volume] in Serum or Plasma"
+  },
+  {
+   "code": "6248-9",
+   "name": "Soybean IgE Ab in Serum"
+  },
+  {
+   "code": "5811-5",
+   "name": "Specific gravity of Urine by Test strip"
+  },
+  {
+   "code": "8480-6",
+   "name": "Systolic Blood Pressure"
+  },
+  {
+   "code": "2093-3",
+   "name": "Total Cholesterol"
+  },
+  {
+   "code": "72106-8",
+   "name": "Total score [MMSE]"
+  },
+  {
+   "code": "2571-8",
+   "name": "Triglycerides"
+  },
+  {
+   "code": "89579-7",
+   "name": "Troponin I.cardiac [Mass/volume] in Serum or Plasma by High sensitivity method"
+  },
+  {
+   "code": "6299-2",
+   "name": "Urea Nitrogen"
+  },
+  {
+   "code": "3094-0",
+   "name": "Urea nitrogen [Mass/volume] in Serum or Plasma"
+  },
+  {
+   "code": "6273-7",
+   "name": "Walnut IgE Ab in Serum"
+  },
+  {
+   "code": "74006-8",
+   "name": "Weight difference [Mass difference] --pre dialysis - post dialysis"
+  },
+  {
+   "code": "77606-2",
+   "name": "Weight-for-length Per age and sex"
+  },
+  {
+   "code": "6276-0",
+   "name": "Wheat IgE Ab in Serum"
+  },
+  {
+   "code": "6189-5",
+   "name": "White oak IgE Ab in Serum"
+  },
+  {
+   "code": "5803-2",
+   "name": "pH of Urine by Test strip"
+  }
+ ]
+}

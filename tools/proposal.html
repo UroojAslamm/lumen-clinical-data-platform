@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LUMEN: one-page proposal</title>
+<style>
+  @font-face { font-family: Fraunces; src: url(../web/fonts/fraunces-latin-full-normal.woff2); font-weight: 100 900; }
+  @font-face { font-family: "Instrument Sans"; src: url(../web/fonts/instrument-sans-latin-wght-normal.woff2); font-weight: 400 700; }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 210mm; height: 297mm; padding: 10mm 12mm 8mm; color: #17302e; font: 8.8pt/1.37 "Instrument Sans", sans-serif; }
+  header { display: flex; justify-content: space-between; align-items: end; border-bottom: .4mm solid #0f6b66; padding-bottom: 2mm; }
+  h1 { font: 300 27pt/1 Fraunces, serif; color: #0f6b66; }
+  header p { text-align: right; }
+  h2 { font: 500 11pt/1.15 Fraunces, serif; color: #0f6b66; margin: 2.7mm 0 .8mm; break-after: avoid; }
+  .answer { display: grid; grid-template-columns: auto 1fr; gap: 6mm; align-items: center; background: #eef4ef; border-radius: 3mm; padding: 2.2mm 5mm; margin: 2.8mm 0 0; }
+  .answer b { font: 300 35pt/1 Fraunces, serif; color: #0f6b66; }
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 600; border-bottom: .25mm solid #0f6b66; }
+  td, th { padding: .42mm 1.5mm .42mm 0; vertical-align: top; }
+  td { border-bottom: .1mm solid #c5d5cc; }
+  .n { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  ul { padding-left: 3.4mm; }
+  li { margin-bottom: .45mm; }
+  img { display: block; width: 100%; height: 32mm; object-fit: cover; border-radius: 2.5mm; margin-top: 2mm; }
+  a { color: #0f6b66; }
+  footer { margin-top: 2mm; padding-top: 1.4mm; border-top: .2mm solid #8fae9b; font-size: 7.8pt; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LUMEN</h1>
+  <p><strong>Mini Clinical Data Platform</strong><br>Dumroo Hackathon 2026, Problem 3 · Urooj Aslam (solo)</p>
+</header>
+
+<div class="answer">
+  <b>66</b>
+  <p><strong>patients with type 2 diabetes were 18 or over at their first metformin prescription and had an HbA1c above
+  5.7% on a later day.</strong> A separate check on the raw files, the cleaned data and the date-shifted release give the
+  same patients. The group narrows from 3,539 patients to 382 with the diagnosis, 215 on metformin, 215 adults and 66.</p>
+</div>
+
+<div class="columns">
+<div>
+  <h2>Design</h2>
+  <p>One command, <strong>python run.py --data &lt;folder&gt;</strong>, does everything in about a minute:</p>
+  <ul>
+    <li><strong>Clean.</strong> DuckDB reads each line as text, checks it, and brings it into one form. Each removed,
+      rejected, repaired or flagged row is logged with a rule and a reason.</li>
+    <li><strong>Protect.</strong> Patient IDs become HMAC pseudonyms. All dates of a patient shift by one secret number of
+      days, so intervals stay exact. Ages over 90 are capped. Names, addresses, ID numbers, race, ethnicity and costs are
+      never released. A leak scan searches every output.</li>
+    <li><strong>Answer.</strong> Questions are small YAML or JSON files, never SQL. Only counts leave, through one guard.</li>
+  </ul>
+  <p>A new release replaces the last one only if every check passes.</p>
+
+  <h2>Own feature: a guard with a memory</h2>
+  <p>Hiding counts under ten is not enough, because two allowed answers can be subtracted. The guard keeps the group behind
+  each answer. It refuses a count under ten, a count that leaves out fewer than ten, and a group that differs from an
+  earlier one by one to nine people. The <strong>stability report</strong> asks the question again with one rule changed:
+  “metformin as the only ingredient” and “age from the year of birth” give the same answer. “At or above 5.7%” and
+  “same-day tests included” are hidden, because they are too close to 66.</p>
+
+  <h2>Tested by attack</h2>
+  <p>17 attacks change one field of a given row or send a hostile query: impossible values and dates, unknown units and
+  patients, broken rows, SQL injection, requests for names, subtraction. None gets through. Over 800 tests run, and
+  shuffled, repeated, renamed or date-shifted input gives the same answer.</p>
+
+  <h2>Web app</h2>
+  <p>The visitor travels inside a vessel: intake, valve, white light, chamber, defence, frost. You can edit the question,
+  drop bad inputs into the real validation code, and see the screen freeze over when the guard refuses.</p>
+  <img src="../docs/images/answer.jpg" alt="The answer in the web app">
+</div>
+<div>
+  <h2>Rows</h2>
+  <table>
+    <tr><th>File</th><th class="n">Read</th><th class="n">Kept</th><th class="n">Rejected</th><th class="n">Removed</th></tr>
+    <tr><td>patients</td><td class="n">3,539</td><td class="n">3,539</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>conditions</td><td class="n">35,874</td><td class="n">35,874</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>medications</td><td class="n">371,210</td><td class="n">371,210</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>observations</td><td class="n">1,480,409</td><td class="n">1,406,403</td><td class="n">0</td><td class="n">74,006</td></tr>
+  </table>
+
+  <h2>Rules and affected rows</h2>
+  <table>
+    <tr><th>Rule</th><th>Action</th><th class="n">Rows</th></tr>
+    <tr><td>Reveals exact age over 90 or a very private fact</td><td>removed</td><td class="n">70,613</td></tr>
+    <tr><td>ECG image or waveform</td><td>removed</td><td class="n">2,144</td></tr>
+    <tr><td>Exact copy of a row</td><td>removed</td><td class="n">1,249</td></tr>
+    <tr><td>Unit label contradicts the value (protein, globulin)</td><td>repaired</td><td class="n">25,546</td></tr>
+    <tr><td>Unit spelled differently</td><td>repaired</td><td class="n">14,670</td></tr>
+    <tr><td>Prescription stops before it starts: stop cleared</td><td>repaired</td><td class="n">70</td></tr>
+    <tr><td>Same patient, time and code, other content</td><td>flagged</td><td class="n">18,033</td></tr>
+    <tr><td>Possible but unusual value</td><td>flagged</td><td class="n">9,991</td></tr>
+    <tr><td>Dated after death</td><td>flagged</td><td class="n">1,681</td></tr>
+    <tr><td>Drug names turned into generic names</td><td>normalized</td><td class="n">371,210</td></tr>
+    <tr><td>Timestamps reduced to one date format</td><td>normalized</td><td class="n">1,777,613</td></tr>
+  </table>
+  <p>The other rules, such as impossible dates and unknown patients, found nothing in these files. Attacks and tests
+  show that they work.</p>
+
+  <h2>Limits</h2>
+  <ul>
+    <li>The release is pseudonymized, not anonymous. Whoever has the key or the source files could match people.</li>
+    <li>The guard compares pairs. Three or more answers, combined with care, could still isolate a person.</li>
+    <li>No clinician reviewed the limits, and brand names were not checked against RxNorm.</li>
+  </ul>
+
+  <h2>Left out, and why</h2>
+  <ul>
+    <li>Random noise: the research answer must be exact.</li>
+    <li>Logins and query budgets: needed for real patients, too much for one local user.</li>
+    <li>Time zone conversion: the task says to use dates as written.</li>
+  </ul>
+</div>
+</div>
+
+<h2>AI log, in short</h2>
+<p>Claude Code wrote and tested the code, with several agents that checked each other. Claude chat helped with planning, and
+an image tool made one concept picture, used only as inspiration. <strong>What AI got wrong, and what changed:</strong>
+it wrote a generator of invented patients (removed; tests now change given rows). An unclosed quote swallowed the rows
+after it (one line is now one record). The first attack sample held full identities (removed). Brand-only metformin would
+have been missed (brand table added). It suggested time zone conversion, against the task (rejected). Full log: AI_LOG.md.</p>
+
+<footer>Code: <a href="https://github.com/UroojAslamm/lumen-clinical-data-platform">github.com/UroojAslamm/lumen-clinical-data-platform</a>
+ · Video and demo: <a href="https://uroojaslamm.github.io/lumen-clinical-data-platform/">uroojaslamm.github.io/lumen-clinical-data-platform</a>
+ · Data: synthetic Coherent Data Set, MITRE, CC BY 4.0</footer>
+</body>
+</html>

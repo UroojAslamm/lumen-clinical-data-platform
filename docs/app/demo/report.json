@@ -1,0 +1,351 @@
+{
+ "dataset_id": "D-abcc601e7a709cd8",
+ "run_date": "2026-12-27",
+ "files": [
+  {
+   "file": "patients",
+   "read": 1503,
+   "kept": 1500,
+   "rejected": 0,
+   "removed": 3
+  },
+  {
+   "file": "conditions",
+   "read": 17054,
+   "kept": 17020,
+   "rejected": 0,
+   "removed": 34
+  },
+  {
+   "file": "medications",
+   "read": 260656,
+   "kept": 260136,
+   "rejected": 0,
+   "removed": 520
+  },
+  {
+   "file": "observations",
+   "read": 922348,
+   "kept": 890459,
+   "rejected": 0,
+   "removed": 31889
+  }
+ ],
+ "rules": [
+  {
+   "file": "conditions",
+   "rule": "exact_duplicate",
+   "action": "removed",
+   "reason": "An identical row appears earlier in the file.",
+   "rows": 34
+  },
+  {
+   "file": "medications",
+   "rule": "after_death",
+   "action": "flagged",
+   "reason": "The event is dated after the patient died.",
+   "rows": 74
+  },
+  {
+   "file": "medications",
+   "rule": "exact_duplicate",
+   "action": "removed",
+   "reason": "An identical row appears earlier in the file.",
+   "rows": 520
+  },
+  {
+   "file": "medications",
+   "rule": "same_key_different_value",
+   "action": "flagged",
+   "reason": "Another row has the same patient, time and code but different content. Both are kept.",
+   "rows": 10273
+  },
+  {
+   "file": "medications",
+   "rule": "stop_before_start",
+   "action": "repaired",
+   "reason": "The stop date is before the start, so it was cleared.",
+   "rows": 31
+  },
+  {
+   "file": "observations",
+   "rule": "after_death",
+   "action": "flagged",
+   "reason": "The event is dated after the patient died.",
+   "rows": 692
+  },
+  {
+   "file": "observations",
+   "rule": "exact_duplicate",
+   "action": "removed",
+   "reason": "An identical row appears earlier in the file.",
+   "rows": 2761
+  },
+  {
+   "file": "observations",
+   "rule": "same_key_different_value",
+   "action": "flagged",
+   "reason": "Another row has the same patient, time and code but different content. Both are kept.",
+   "rows": 696
+  },
+  {
+   "file": "observations",
+   "rule": "unit_mislabelled",
+   "action": "repaired",
+   "reason": "The unit label contradicts the value and was corrected.",
+   "rows": 13952
+  },
+  {
+   "file": "observations",
+   "rule": "unit_spelling",
+   "action": "repaired",
+   "reason": "The unit was written differently. The value is unchanged.",
+   "rows": 7926
+  },
+  {
+   "file": "observations",
+   "rule": "unusual_value",
+   "action": "flagged",
+   "reason": "The value is possible but unusual.",
+   "rows": 9991
+  },
+  {
+   "file": "observations",
+   "rule": "withheld_result",
+   "action": "removed",
+   "reason": "The result reveals an exact age over 90 or a very private fact. See withheld_tests.csv.",
+   "rows": 29128
+  },
+  {
+   "file": "patients",
+   "rule": "exact_duplicate",
+   "action": "removed",
+   "reason": "An identical row appears earlier in the file.",
+   "rows": 3
+  },
+  {
+   "file": "any",
+   "rule": "bad_date",
+   "action": "rejected",
+   "reason": "The date is not a real calendar date in YYYY-MM-DD form.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "bad_death_date",
+   "action": "repaired",
+   "reason": "The death date is impossible, so it was cleared.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "bad_stop_date",
+   "action": "repaired",
+   "reason": "The stop date is not a real calendar date, so it was cleared.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "before_birth",
+   "action": "rejected",
+   "reason": "The event is dated before the patient was born.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "blank_value",
+   "action": "flagged",
+   "reason": "The result is blank, so it cannot match any lab question.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "conflicting_patient",
+   "action": "rejected",
+   "reason": "An earlier valid row already describes this patient ID.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "future_date",
+   "action": "rejected",
+   "reason": "The date is later than the day of the run.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "future_stop",
+   "action": "flagged",
+   "reason": "The stop date is later than the day of the run.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "impossible_value",
+   "action": "rejected",
+   "reason": "The value is not physically possible in its unit.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "malformed_row",
+   "action": "rejected",
+   "reason": "The row does not have the same number of fields as the header.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "missing_required",
+   "action": "rejected",
+   "reason": "The patient, code or start date is blank.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "no_generic_name",
+   "action": "flagged",
+   "reason": "The drug name gives a brand but no generic ingredient.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "not_a_number",
+   "action": "flagged",
+   "reason": "The result is marked numeric but is not a number. Kept as text.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "patient_rejected",
+   "action": "rejected",
+   "reason": "The patient is in patients.csv, but that row was rejected.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "signal_payload",
+   "action": "removed",
+   "reason": "The value is an image or a waveform, not a result to count.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "unit_converted",
+   "action": "repaired",
+   "reason": "The value was converted to the standard unit for the test.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "unit_not_in_table",
+   "action": "flagged",
+   "reason": "The test is not in our unit table. Its most common unit in the file is the standard.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "unknown_patient",
+   "action": "rejected",
+   "reason": "The patient ID is not in any readable row of patients.csv.",
+   "rows": 0
+  },
+  {
+   "file": "any",
+   "rule": "unknown_unit",
+   "action": "rejected",
+   "reason": "There is no documented conversion for this test and unit.",
+   "rows": 0
+  }
+ ],
+ "normalized": [
+  {
+   "label": "Timestamps reduced to one date format",
+   "rows": 1150595
+  },
+  {
+   "label": "Drug names turned into generic names",
+   "rows": 260136
+  },
+  {
+   "label": "Lab results in the one standard unit of their test",
+   "rows": 821891
+  },
+  {
+   "label": "Text results without a unit",
+   "rows": 29791
+  },
+  {
+   "label": "Conditions without a stop date, kept as ongoing or unknown",
+   "rows": 11195
+  },
+  {
+   "label": "Medications without a stop date, kept as ongoing or unknown",
+   "rows": 5768
+  }
+ ],
+ "answer": {
+  "label": "Research question",
+  "status": "answered",
+  "count": 66
+ },
+ "waterfall": [
+  {
+   "label": "Diagnosis 44054006",
+   "status": "answered",
+   "count": 382
+  },
+  {
+   "label": "Prescribed metformin",
+   "status": "answered",
+   "count": 215
+  },
+  {
+   "label": "Aged 18 or over at drug start",
+   "status": "answered",
+   "count": 215
+  },
+  {
+   "label": "Lab 4548-4 > 5.7 after drug start",
+   "status": "answered",
+   "count": 66
+  }
+ ],
+ "stability": [
+  {
+   "label": "HbA1c at or above the limit",
+   "status": "refused",
+   "rule": "differencing",
+   "message": "Refused: together with an earlier answer, this would isolate a few people."
+  },
+  {
+   "label": "Same-day results included",
+   "status": "refused",
+   "rule": "differencing",
+   "message": "Refused: together with an earlier answer, this would isolate a few people."
+  },
+  {
+   "label": "Metformin as the only ingredient",
+   "status": "answered",
+   "count": 66
+  },
+  {
+   "label": "Age from the year of birth only",
+   "status": "answered",
+   "count": 66
+  }
+ ],
+ "checks": [
+  {
+   "name": "Record count",
+   "detail": "Two independent readers counted the same records."
+  },
+  {
+   "name": "Research answer",
+   "detail": "The raw files, the cleaned data and the shifted release give the same patients."
+  },
+  {
+   "name": "Leak scan",
+   "detail": "No original identity was found in any output. 0 single names were not searched because they are also ordinary or clinical words."
+  }
+ ]
+}
