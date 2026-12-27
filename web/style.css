@@ -282,9 +282,9 @@ h1 span:nth-child(5) { --depth: 16px; --drift: 9px; }
 
 /* --- Clean ---------------------------------------------------------------------------------- */
 
-.verdicts { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; }
+.verdicts { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
 .verdicts div { display: flex; flex-direction: column-reverse; }
-.verdicts .figure { font-size: clamp(2rem, 3.4vw, 3.5rem); font-weight: 300; line-height: 1.1; letter-spacing: -.03em; }
+.verdicts .figure { font-size: clamp(2rem, 3.4vw, 2.875rem); font-weight: 300; line-height: 1.1; letter-spacing: -.03em; }
 .verdicts [data-action="removed"] .figure { color: var(--coral-ink); }
 
 /* --- Hide ----------------------------------------------------------------------------------- */
@@ -625,6 +625,9 @@ body:has(dialog.frozen) .visible { filter: blur(6px); }
 /* Very low windows, such as a phone on its side: the panes scroll like normal pages. */
 @media (max-height: 34rem) {
   .beat, .beat.hero, .beat.short { height: auto; }
-  .pane { position: static; height: auto; min-height: 100svh; }
+  .pane { position: static; height: auto; min-height: 100svh; padding-top: 5.5rem; row-gap: 1.5rem; }
+  .pane > * { transform: none; }
+  .corner { position: absolute; }
+  .funnel li { width: auto; flex: 1 1 0; padding: 0 .5rem; }
   h1 { padding-block: 2rem; }
 }

@@ -7,15 +7,15 @@ Deadline: 28 December 2026, 5:30 PM Dubai time. Everything must be ready by 12:0
 ## Done
 
 - **Phases 1 to 3**: `pipeline/`, `privacy/`, `api/`, `queries/`, `verify/`, `redteam/`, `run.py`. Audited and fixed.
-- **Phase 4, web app**: every chapter checked at 1920x1080, 1366x768 and 390x844, with all attacks, refusals, keyboard,
-  reduced motion and no WebGL. Not checked: frame times on a real graphics chip.
-- **Phase 5, submission package**: `README.md`, `docs/proposal.pdf`, `docs/DEMO_SCRIPT.md`, the landing page
-  `docs/index.html`, the static demo `docs/app/` and the video `docs/lumen-demo.mp4`.
+- **Phase 4, web app**: rebuilt after the entrant's review, with one message per screen and 3D that reacts to scrolling
+  and pointing. Checked with all attacks, refusals, keyboard, reduced motion and no WebGL, on laptop, tablet and phone. Not checked: frame times on a real graphics chip.
+- **Phase 5, submission package**: `README.md`, `docs/proposal.pdf`, `docs/DEMO_SCRIPT.md`, the static demo
+  `docs/app/` (the public link opens it) and the video `docs/lumen-demo.mp4` on `docs/video.html`.
 - The code runs on Linux and Windows. On Linux all tests pass, and the full run gives the same row counts and answer.
 
 ## Left for the entrant
 
-- Merge the branch `main-myg68a` into `main`. GitHub Pages serves `docs/` from `main`.
+- Merge the branch `main-myg68a` into `main` if it is behind. GitHub Pages serves `docs/` from `main`.
 - Open the live app once on the laptop and scroll through it.
 - Submit the form. `SUBMIT.md` and `docs/FINALS_PREP.md` are git-ignored and were sent as files.
 

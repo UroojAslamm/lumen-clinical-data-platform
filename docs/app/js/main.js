@@ -48,12 +48,15 @@ function followScroll(scene) {
   const links = [...document.querySelectorAll(".thread a")];
   let edges = [];
   let spans = [];
+  let sticks = true;
   let queued = false;
 
   function measure() {
     const place = (node) => node.getBoundingClientRect().top + scrollY;
     edges = chapters.map(place);
     edges.push(root.scrollHeight);
+    // In a very low window the panes scroll like a normal page, so they do not come and go.
+    sticks = getComputedStyle(beats[0].firstElementChild).position === "sticky";
     spans = beats.map((beat) => ({ beat, top: place(beat), height: beat.offsetHeight }));
     follow();
   }
@@ -73,7 +76,6 @@ function followScroll(scene) {
 
   /** Text comes from far away and passes the visitor, like everything else in the vessel. */
   function movePane({ beat, top, height }, i) {
-    const sticks = height > innerHeight * 1.05; // in a very low window the panes scroll normally
     const before = top - scrollY;
     const left = before + height - innerHeight;
     const comesIn = i === 0 || !sticks ? 1 : clamp(1 - before / (innerHeight * ARRIVAL));
@@ -87,7 +89,7 @@ function followScroll(scene) {
   function goTo(element) {
     const beat = element.closest(".beat") ?? element.querySelector(".beat");
     const { top, height } = spans.find((span) => span.beat === beat);
-    scrollTo({ top: beat === beats[0] ? 0 : top + Math.max(0, height - innerHeight) * REST, behavior: reducedMotion ? "auto" : "smooth" });
+    scrollTo({ top: beat === beats[0] ? 0 : sticks ? top + (height - innerHeight) * REST : top, behavior: reducedMotion ? "auto" : "smooth" });
   }
 
   addEventListener("scroll", () => {
