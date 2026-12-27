@@ -105,7 +105,7 @@ def _build(data, staging, independent, release_dir: Path, private_dir: Path) -> 
     _write_json(release_dir / "report.json", report)
 
     _step("Preparing a small sample for the attacks")
-    sample(data, private_dir / "sample")
+    sample(data, private_dir / "sample", patients=100)
     _print_report(report)
 
 

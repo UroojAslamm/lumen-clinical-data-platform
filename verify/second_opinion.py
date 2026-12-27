@@ -131,16 +131,25 @@ def _run(folder: Path, today: date | None = None) -> tuple[dict, Counter[str]]:
             births[patient] = birth
 
     diabetic: set[str] = set()
-    columns = ("PATIENT", "CODE")
-    for patient, code in _rows(folder / "conditions.csv", columns, records, skips):
-        # A diagnosis counts from any date, so START is not examined at all.
-        if code.strip() == TYPE_2_DIABETES and patient.strip() in births:
-            diabetic.add(patient.strip())
+    columns = ("START", "PATIENT", "CODE")
+    for start, patient, code in _rows(folder / "conditions.csv", columns, records, skips):
+        patient = patient.strip()
+        if code.strip() != TYPE_2_DIABETES or patient not in births:
+            continue
+        # A diagnosis counts from any date, before or after metformin, but the date must be real.
+        day, reason = _check_day(start, births[patient], today)
+        if day is None:
+            skips[f"diabetes: {reason}"] += 1
+        else:
+            diabetic.add(patient)
 
     first_metformin: dict[str, date] = {}
-    columns = ("START", "PATIENT", "DESCRIPTION")
-    for start, patient, drug in _rows(folder / "medications.csv", columns, records, skips):
+    columns = ("START", "PATIENT", "CODE", "DESCRIPTION")
+    for start, patient, code, drug in _rows(folder / "medications.csv", columns, records, skips):
         if DRUG not in drug.lower():
+            continue
+        if not code.strip():
+            skips["metformin: blank code"] += 1
             continue
         patient = patient.strip()
         if patient not in births:

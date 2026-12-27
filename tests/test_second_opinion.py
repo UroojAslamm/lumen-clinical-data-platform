@@ -165,7 +165,9 @@ def test_drug_name(folder, text, expected):
     [
         ([diagnosis(code="15777000", text="Prediabetes")], 0),
         ([diagnosis(start="2020-01-01")], 1),  # diagnosed after metformin and after the test
-        ([diagnosis(start="")], 1),  # any date, even a blank one
+        ([diagnosis(start="")], 0),  # any real date counts, but no date does not
+        ([diagnosis(start="2019-02-30")], 0),
+        ([diagnosis(start="2999-01-01")], 0),
         ([], 0),
     ],
 )
