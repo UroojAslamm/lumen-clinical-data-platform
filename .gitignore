@@ -1,0 +1,41 @@
+# Clinical data: never committed, even though it is synthetic
+/data/
+*.csv
+*.zip
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# Generated outputs, logs and query history
+/out/
+/outputs/
+/logs/
+*.log
+
+# Secrets and keys
+.env
+.env.*
+*.key
+/secrets/
+/.lumen/
+
+# Problem statement (belongs to the organisers)
+/problem/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Local tooling
+.claude/
+node_modules/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Private inspiration image
+/design/concept.png
