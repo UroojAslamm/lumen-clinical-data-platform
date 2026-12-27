@@ -18,10 +18,13 @@ Read this first after any interruption. Do not restart finished work.
 
 - Both audits are done and their findings are fixed, except two small agents still at work:
   `pipeline/drugs.py` with a brand table, and `tests/test_reference.py`. Then run all tests once more.
+- Phase 4 is prepared: `design/DIRECTIONS.md` (direction C, inside the vessel, is chosen) and `docs/WEB.md` (contract).
+  three.js and the fonts are in `web/`.
 
 ## Next
 
-- Phase 4: sketch three different directions, pick the boldest one that runs smoothly, build it.
+- Phase 4: build `web/scene/` and `web/js/` with two subagents, then screenshots, speed check and polish. The laptop has a weak integrated graphics chip (AMD 820M).
+- For the static demo: fake or sample-based data only, clearly labelled, no patient rows.
 - Phase 5: documents, video, static demo, clean-clone test.
 
 ## Notes
