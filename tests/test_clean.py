@@ -72,6 +72,7 @@ EVERY_RULE = {
         },  # 9 unit_mislabelled
         {"DESCRIPTION": "10", "VALUE": "26"},  # 10 impossible_value
         {"DESCRIPTION": "11", "VALUE": "21"},  # 11 unusual_value
+        {"DESCRIPTION": "12", "CODE": "QALY"},  # 12 withheld_result
     ],
 }
 
@@ -179,6 +180,7 @@ def test_every_rule_is_logged_with_its_row_and_action(every_rule):
         ("observations", 9, "unit_mislabelled", "repaired"),
         ("observations", 10, "impossible_value", "rejected"),
         ("observations", 11, "unusual_value", "flagged"),
+        ("observations", 12, "withheld_result", "removed"),
         ("patients", 2, "exact_duplicate", "removed"),
         ("patients", 3, "malformed_row", "rejected"),
         ("patients", 4, "missing_required", "rejected"),

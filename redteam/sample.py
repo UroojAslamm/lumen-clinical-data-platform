@@ -1,8 +1,13 @@
-"""Make small test folders from the given data. Every row is a copy of a given row."""
+"""Make small test folders from the given data. Every row is a copy of a given row.
+
+The sample stays on disk, so it keeps no identity: names, addresses, ID numbers and coordinates are
+left blank, and patient and encounter IDs are replaced by new random ones.
+"""
 
 import csv
 import random
 import uuid
+from collections import defaultdict
 from collections.abc import Iterator
 from datetime import date, timedelta
 from pathlib import Path
@@ -11,6 +16,7 @@ FILES = ("patients", "conditions", "medications", "observations")
 ID_COLUMNS = {"Id", "PATIENT"}
 DATE_COLUMNS = {"BIRTHDATE", "DEATHDATE", "START", "STOP", "DATE"}
 TYPE_2_DIABETES = "44054006"
+KEPT_PATIENT_COLUMNS = {"Id", "BIRTHDATE", "DEATHDATE", "GENDER"}
 LONGEST_VALUE = 1000  # longer values are ECG images and waveforms
 
 csv.field_size_limit(10_000_000)
@@ -23,6 +29,7 @@ def sample(source: Path, out: Path, patients: int = 300, seed: int = 1) -> None:
     Most of them also take metformin and have HbA1c results.
     """
     chosen = _choose_patients(source, patients, seed)
+    new_ids = defaultdict(lambda: str(uuid.uuid4()))
     out.mkdir(parents=True, exist_ok=True)
     for file in FILES:
         header, rows = _read(source / f"{file}.csv")
@@ -33,7 +40,19 @@ def sample(source: Path, out: Path, patients: int = 300, seed: int = 1) -> None:
             for row in rows
             if row[patient] in chosen and (value is None or len(row[value]) <= LONGEST_VALUE)
         )
-        _write(out / f"{file}.csv", header, kept)
+        _write(out / f"{file}.csv", header, (_without_identity(header, r, new_ids) for r in kept))
+
+
+def _without_identity(header: list[str], row: list[str], new_ids: dict[str, str]) -> list[str]:
+    is_patient_row = "BIRTHDATE" in header
+    result = []
+    for column, value in zip(header, row, strict=True):
+        if value and column in {"Id", "PATIENT", "ENCOUNTER"}:
+            value = new_ids[value]
+        elif column == "PAYER" or (is_patient_row and column not in KEPT_PATIENT_COLUMNS):
+            value = ""
+        result.append(value)
+    return result
 
 
 def rewrite(

@@ -23,12 +23,12 @@ from pathlib import Path
 import duckdb
 
 from api.guard import Guard
-from pipeline.answers import release_answers, research_cohort
+from pipeline.answers import release_answers, remember_published, research_cohort
 from pipeline.clean import clean
 from pipeline.load import DataFolderError, load_folder
 from pipeline.reconcile import ReconciliationError, reconcile, rule_counts
 from privacy.identifiers import Identifiers
-from privacy.keys import KeyFileError, load_key
+from privacy.keys import KeyFileError, load_key, restrict_to_owner
 from privacy.leakscan import scan
 from privacy.pseudonym import pseudonym
 from privacy.release import ReleaseError, build_release
@@ -48,6 +48,7 @@ def build(data: Path, out: Path) -> None:
     release_dir, private_dir = out / "release", out / "private"
     release_dir.mkdir(parents=True, exist_ok=True)
     private_dir.mkdir(parents=True, exist_ok=True)
+    restrict_to_owner(private_dir)
     staging_file = private_dir / "staging.duckdb"
     _delete(*release_dir.iterdir(), *private_dir.glob("staging.duckdb*"))
 
@@ -66,6 +67,9 @@ def build(data: Path, out: Path) -> None:
 
 
 def _build(data, staging, independent, release_dir: Path, private_dir: Path) -> None:
+    if not KEY_FILE.exists() and (private_dir / "guard.duckdb").exists():
+        print("WARNING: the secret key is missing. A new key changes every pseudonym, and the")
+        print("guard starts with an empty history. Restore the old key to avoid this.")
     key = load_key(KEY_FILE)
 
     _step("Reading the four files")
@@ -230,8 +234,11 @@ def red_team(out: Path) -> int:
 
 def guard_reset(out: Path) -> None:
     report = json.loads((out / "release" / "report.json").read_text(encoding="utf-8"))
-    Guard(out / "private" / "guard.duckdb", report["dataset_id"], set()).reset()
-    print("The guard has forgotten all earlier answers for this dataset.")
+    with duckdb.connect(str(out / "release" / "lumen.duckdb"), read_only=True) as release:
+        guard = Guard(out / "private" / "guard.duckdb", report["dataset_id"], _population(release))
+        guard.reset()
+        remember_published(release, guard)
+    print("The guard has forgotten all earlier answers, except the numbers in the report.")
 
 
 def main() -> int:

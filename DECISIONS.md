@@ -19,3 +19,7 @@ Choices made while building LUMEN, with the reason for each. Newest at the botto
 | 13 | One line is one record. A line with an unclosed quote is rejected and logged. | The given files have no line breaks inside fields. This way one bad quote cannot swallow the rows after it. |
 | 14 | An HbA1c outside 0.1% to 25% is rejected as impossible. Under 4% or over 20% is kept and flagged. | Values such as 48 "%" are in the wrong unit. Low values are common in this synthetic data, so removing them would change the data silently. |
 | 15 | Lab values are compared to six decimals. | A rounding artefact such as 5.7000000000000002 must not count as above 5.7. |
+| 16 | Quality-of-life scores and six very private results, such as HIV status, are removed and logged. See `pipeline/reference/withheld_tests.csv`. | The privacy audit showed that two of the scores add up to the exact age, also over 90. The others are not needed for any count. |
+| 17 | Race, ethnicity and marital status are not released. | No query uses them, and together with the other fields they single out most patients. |
+| 18 | The attack sample on disk has no names, addresses or ID numbers, and its IDs are new. | The privacy audit found full identities in the first version. The attacks never needed them. |
+| 19 | The guard compares pairs of queries. Three or more combined queries are explained, not blocked. | The PDF asks for a written explanation. Refusing every small overlap would refuse most honest questions after a few queries. |

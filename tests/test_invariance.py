@@ -17,8 +17,6 @@ from pipeline.load import load_folder
 from redteam.attacks import QUESTION
 from redteam.sample import DATE_COLUMNS, FILES, renamed, rewrite, shifted
 
-pytest_plugins = ["redteam.fixtures"]
-
 DIABETES, PREDIABETES, HBA1C = "44054006", "15777000", "4548-4"
 COMBINATION = "Glipizide 5 MG / metformin hydrochloride 500 MG Oral Tablet"
 FOUR_YEARS = 4 * 365 + 1  # keeps every month and day, so ages stay exactly the same

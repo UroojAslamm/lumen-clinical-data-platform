@@ -5,7 +5,7 @@ The contract between modules. Change it here first, then in the code.
 ## Flow
 
 ```
-data folder            staging (private)          release (safe)             answers
+data folder            staging (private)          release (pseudonymized)    answers
 4 CSV files  ->  text tables, parsed, cleaned  ->  pseudonyms, shifted  ->  API: counts only,
                  every rejected row logged         dates, no identifiers     10 or more, guarded
                                 |                          |
@@ -35,7 +35,8 @@ data folder            staging (private)          release (safe)             ans
 |---|---|
 | `out/private/staging.duckdb` | Cleaned rows with original IDs and dates. Deleted at the end of a run |
 | `out/private/guard.duckdb` | Cohorts behind answered queries, as pseudonyms. Kept between runs |
-| `out/release/lumen.duckdb` | Release tables. Researchers reach them only through the API |
+| `out/private/sample/` | All rows of 100 patients for the attacks, without names, addresses or ID numbers, and with new random IDs |
+| `out/release/lumen.duckdb` | Release tables. Pseudonymized, not anonymous: never share this file. Researchers use the API |
 | `out/release/quarantine.csv` | One line per rejected, removed, repaired or flagged row |
 | `out/release/report.json` | Reconciliation, rule counts, answer, waterfall, stability, checks |
 
@@ -48,7 +49,7 @@ In staging, `pid` is the original ID and dates are real. In release, `pid` is a 
 
 | Table | Columns |
 |---|---|
-| `patients` | `pid, birth_date, death_date, gender, race, ethnicity, marital` |
+| `patients` | `pid, birth_date, death_date, gender` |
 | `conditions` | `pid, start_date, stop_date, code, description, age` |
 | `medications` | `pid, start_date, stop_date, code, description, ingredients, age` |
 | `observations` | `pid, obs_date, code, description, value_num, value_text, unit, age` |
@@ -99,7 +100,7 @@ run_attacks(sample: Path) -> list[AttackResult]       # changes one field of a g
 
 `clean` works on any DuckDB connection. The Attack vials in the web app use this to send a tiny in-memory
 dataset through the same validation code as the real files. Test rows are never invented: each one is a row from
-the given files with one field changed. The sample stays in `out/private/`, because it holds original IDs.
+the given files with one field changed. The sample stays in `out/private/`, which only the owner can read, because its dates are real.
 
 ## Cohort query
 
@@ -125,7 +126,7 @@ It refuses when any of these is true:
 
 The run releases the research answer first, then the waterfall, then the stability variants, so the guard can only
 hide the less important number. Repeating an answered query is always allowed. An operator can clear the history
-with `python run.py guard-reset`.
+with `python run.py guard-reset`. The numbers in the report stay public, so the reset adds them back.
 
 ## HTTP
 
@@ -138,3 +139,29 @@ with `python run.py guard-reset`.
 | `POST /api/attacks/{name}` | Runs one attack and returns `{input, outcome, rule, reason}` |
 
 There is no endpoint that returns rows, and no free SQL.
+
+Only requests for `127.0.0.1` and `localhost` are answered, and a request body may hold at most 10,000 bytes.
+
+## What the guard cannot stop
+
+One safe count can become unsafe next to another. LUMEN therefore remembers the group of patients behind every
+answered query, in one history shared by all users. A new query is refused if it differs from any earlier group by
+one to nine people, in either direction. This stops simple subtraction.
+
+It does not stop everything. Three or more answers can still be added and subtracted to isolate one person, and we
+confirmed this in our own tests. A refusal also hints that a small group exists. The history does not cover outside
+knowledge, and it starts again after a lost key or a new version of the data.
+
+For real patients we would add four things:
+
+1. Split the population by all answered groups together, and refuse if any part holds one to nine people.
+2. Allow only fixed lab and age limits.
+3. Give each researcher a login, a query budget and a reviewed log.
+4. Add small random noise to exploratory counts, while approved research answers stay exact.
+
+## What the release file still reveals
+
+The file has no names, addresses or original IDs, and all dates are shifted. It is still not anonymous. The days
+between events and the codes are unchanged, because the research needs them, so someone who already holds the source
+files could match the two. For people over 90, the points where `age` changes narrow down the shifted birthday.
+This is why researchers get counts from the API and never the file.

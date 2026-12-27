@@ -38,6 +38,14 @@ def release_answers(
     return {"answer": answer, "waterfall": steps, "stability": stability}
 
 
+def remember_published(release: duckdb.DuckDBPyConnection, guard: Guard) -> None:
+    """Tell an empty guard about the numbers in the report, which stay public after a reset."""
+    question = load_spec(RESEARCH_QUESTION)
+    variants = [load_spec(path) for path in sorted((QUERIES / "stability").glob("*.yaml"))]
+    for spec in [question, *(step for _, step in waterfall(question)), *variants]:
+        guard.release(spec.title, cohort(release, spec))
+
+
 def _shown(guard: Guard, label: str, pids: set[str]) -> dict:
     result = guard.release(label, pids)
     if isinstance(result, Answered):

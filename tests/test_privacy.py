@@ -30,8 +30,7 @@ ADULT, LEAP, NONAGENARIAN, STOPS_AT_90, DIED_AT_90, QUIET_90, NO_EVENTS = (
 def staging():
     con = duckdb.connect()
     con.execute("""
-        CREATE TABLE patients (pid VARCHAR, birth_date DATE, death_date DATE, gender VARCHAR,
-            race VARCHAR, ethnicity VARCHAR, marital VARCHAR);
+        CREATE TABLE patients (pid VARCHAR, birth_date DATE, death_date DATE, gender VARCHAR);
         CREATE TABLE conditions (pid VARCHAR, start_date DATE, stop_date DATE, code VARCHAR,
             description VARCHAR, age INTEGER);
         CREATE TABLE medications (pid VARCHAR, start_date DATE, stop_date DATE, code VARCHAR,
@@ -41,13 +40,13 @@ def staging():
         CREATE TABLE quarantine (file VARCHAR, row_number BIGINT, rule VARCHAR, action VARCHAR,
             reason VARCHAR);
         INSERT INTO patients VALUES
-            ('adult', '1970-05-01', NULL, 'F', 'white', 'nonhispanic', 'M'),
-            ('leap', '1960-02-29', NULL, 'M', 'black', 'nonhispanic', 'S'),
-            ('nonagenarian', '1920-03-10', NULL, 'F', 'asian', 'hispanic', NULL),
-            ('stops-at-90', '1925-06-15', '2015-07-01', 'F', 'white', 'hispanic', NULL),
-            ('died-at-90', '1920-01-01', '2010-01-01', 'M', 'white', 'hispanic', NULL),
-            ('quiet-90', '1928-01-01', NULL, 'M', 'white', 'hispanic', NULL),
-            ('no-events', '1980-01-01', NULL, 'M', 'white', 'hispanic', NULL);
+            ('adult', '1970-05-01', NULL, 'F'),
+            ('leap', '1960-02-29', NULL, 'M'),
+            ('nonagenarian', '1920-03-10', NULL, 'F'),
+            ('stops-at-90', '1925-06-15', '2015-07-01', 'F'),
+            ('died-at-90', '1920-01-01', '2010-01-01', 'M'),
+            ('quiet-90', '1928-01-01', NULL, 'M'),
+            ('no-events', '1980-01-01', NULL, 'M');
         INSERT INTO conditions VALUES
             ('adult', '2010-01-01', NULL, '44054006', 'Diabetes', 39),
             ('adult', '2010-01-01', '2010-01-15', '444814009', 'Sinusitis', 39),
@@ -183,8 +182,8 @@ def test_leap_day_birthday(released):
 def test_leap_day_patient_counts_as_90_from_28_february(staging, tmp_path):
     staging.execute("""
         INSERT INTO patients VALUES
-            ('leap-90', '1920-02-29', '2010-02-28', 'F', 'white', 'hispanic', NULL),
-            ('leap-89', '1920-02-29', '2010-02-27', 'F', 'white', 'hispanic', NULL)
+            ('leap-90', '1920-02-29', '2010-02-28', 'F'),
+            ('leap-89', '1920-02-29', '2010-02-27', 'F')
     """)
     build_release(staging, tmp_path / "r.duckdb", KEY)
     with duckdb.connect(str(tmp_path / "r.duckdb"), read_only=True) as con:
@@ -223,7 +222,7 @@ def test_other_columns_and_quarantine_are_copied(staging, released):
         "SELECT * FROM quarantine",
         "SELECT code, description, ingredients FROM medications ORDER BY ALL",
         "SELECT code, description, value_num, value_text, unit FROM observations ORDER BY ALL",
-        "SELECT gender, race, ethnicity, marital FROM patients ORDER BY ALL",
+        "SELECT gender FROM patients ORDER BY ALL",
     ):
         assert rows(staging, sql) == rows(released, sql)
 

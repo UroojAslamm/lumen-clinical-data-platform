@@ -1,0 +1,10 @@
+code,name,reason
+QALY,Quality-adjusted life years,Together with DALY it gives the exact age of people over 90
+DALY,Disability-adjusted life years,Together with QALY it gives the exact age of people over 90
+QOLS,Quality of life score,Calculated with QALY and DALY; not a clinical test
+55277-8,HIV status,Very private and not needed for any count here
+76690-7,Sexual orientation,Very private and not needed for any count here
+28245-9,Abuse status,Very private and not needed for any count here
+71802-3,Housing status,Very private and not needed for any count here
+75443-2,Mental health outpatient note,Very private and not needed for any count here
+84215-3,Mental health telehealth note,Very private and not needed for any count here

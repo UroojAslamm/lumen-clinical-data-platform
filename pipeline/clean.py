@@ -62,7 +62,7 @@ def _prepare(con: duckdb.DuckDBPyConnection, today: date) -> None:
     """)
     con.executemany("INSERT INTO rules VALUES (?, ?, ?)", [(k, *v) for k, v in RULES.items()])
     con.execute("CREATE OR REPLACE TEMP TABLE run AS SELECT ?::DATE AS today", [today])
-    for name in ("canonical_units", "unit_rules", "value_limits"):
+    for name in ("canonical_units", "unit_rules", "value_limits", "withheld_tests"):
         con.execute(
             f"CREATE OR REPLACE TEMP TABLE {name} AS "
             "SELECT * FROM read_csv(?, header = true, all_varchar = true)",
@@ -107,8 +107,7 @@ def _clean_patients(con: duckdb.DuckDBPyConnection) -> None:
     con.execute("""
         CREATE OR REPLACE TABLE patients AS
         SELECT pid, birth_date, CASE WHEN death_is_possible THEN died END AS death_date,
-               tidy(GENDER) AS gender, tidy(RACE) AS race, tidy(ETHNICITY) AS ethnicity,
-               tidy(MARITAL) AS marital
+               tidy(GENDER) AS gender
         FROM checked WHERE problem IS NULL
     """)
 
@@ -236,6 +235,7 @@ def _clean_observations(con: duckdb.DuckDBPyConnection) -> None:
                 AND raw.amount < conversions.max_value
         """,
         extra_checks=f"""
+            WHEN clean_code IN (SELECT code FROM withheld_tests) THEN 'withheld_result'
             WHEN length(tidy(VALUE)) > {LONGEST_RESULT} THEN 'signal_payload'
             WHEN amount IS NOT NULL AND result IS NULL THEN 'unknown_unit'
             WHEN result < reject_below OR result > reject_above THEN 'impossible_value'

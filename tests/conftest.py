@@ -1,4 +1,4 @@
-"""Pytest fixtures shared by test_redteam.py and test_invariance.py.
+"""Fixtures shared by test_redteam.py and test_invariance.py.
 
 The folders hold real rows, so they are deleted after use. pytest's own tmp_path would keep them.
 """

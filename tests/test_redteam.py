@@ -4,11 +4,10 @@ import csv
 import re
 
 import pytest
+from conftest import DATA
 
 from redteam import attacks, report
 from redteam.attacks import ATTACKS, GOT_THROUGH, run_attack
-
-pytest_plugins = ["redteam.fixtures"]
 
 EXPECTED = {
     "hba1c_other_unit": ("repaired", "unit_converted"),
@@ -78,3 +77,15 @@ def test_report_fails_when_an_attack_gets_through(monkeypatch, tmp_path):
     result = attacks.AttackResult("a", "A", "input", GOT_THROUGH, "", "reason")
     monkeypatch.setattr(report, "run_attacks", lambda sample: [result])
     assert report.main(tmp_path) == 1
+
+
+def test_the_sample_keeps_no_identity(sample_folder):
+    def values(folder, file, columns):
+        with (folder / f"{file}.csv").open(encoding="utf-8", newline="") as source:
+            rows = csv.DictReader(source)
+            return {row[column] for row in rows for column in columns if row[column]}
+
+    private = ["SSN", "DRIVERS", "PASSPORT", "FIRST", "LAST", "MAIDEN", "ADDRESS", "ZIP", "LAT"]
+    assert not values(sample_folder, "patients", private)
+    keeps_an_id = values(sample_folder, "patients", ["Id"]) & values(DATA, "patients", ["Id"])
+    assert not keeps_an_id

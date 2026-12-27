@@ -1,7 +1,7 @@
 """The original values that must never appear in an output, prepared for a fast search.
 
 Every value is split into lower-case words, and a match is a run of the same words. So
-"999-12-3456", "12 Main St." and "O'Connell601" need no special treatment, and other punctuation
+"999-12-3456", "12 Main St." and "O'Example601" need no special treatment, and other punctuation
 between the words does not hide a leak.
 
 Not every value can be searched for:
@@ -54,7 +54,7 @@ SELECT DISTINCT id FROM (
 WHERE NOT regexp_full_match(lower(id), '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 """
 
-# The release also contains race, ethnicity, gender and marital status, so their words are normal.
+# The words of these columns are clinical or general, so they are normal in a release.
 RELEASED_TEXTS = """
 SELECT DESCRIPTION FROM raw_conditions
 UNION SELECT DESCRIPTION FROM raw_medications

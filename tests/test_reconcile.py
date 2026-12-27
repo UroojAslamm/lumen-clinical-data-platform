@@ -20,7 +20,7 @@ def test_adds_up_when_every_kind_of_row_is_present(every_rule):
         "patients": (8, 2, 5, 1),
         "conditions": (10, 6, 3, 1),
         "medications": (4, 2, 2, 0),
-        "observations": (11, 8, 2, 1),
+        "observations": (12, 8, 2, 2),
     }
     con, records = every_rule
     assert reconcile(con, records) == [

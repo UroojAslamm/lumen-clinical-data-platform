@@ -15,12 +15,14 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from api.cohort import cohort
 from api.guard import MIN_GROUP, Answered, Guard
 from api.spec import CohortSpec
 
 WEB_FOLDER = Path(__file__).resolve().parent.parent / "web"
+LARGEST_BODY = 10_000  # bytes; a cohort query needs a few hundred
 INVALID_QUERY = "The query is not valid. Check the field names, codes, numbers and options."
 log = logging.getLogger("lumen.api")
 
@@ -143,8 +145,14 @@ def _add_safe_responses(app: FastAPI) -> None:
         # The default response repeats the submitted value, so it is replaced completely.
         return JSONResponse({"status": "invalid", "message": INVALID_QUERY}, status_code=422)
 
+    # Another website could point its own name at this computer. Only local names are answered.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
     @app.middleware("http")
     async def protect(request: Request, call_next):
+        size = request.headers.get("content-length", "0")
+        if "transfer-encoding" in request.headers or not size.isdigit() or int(size) > LARGEST_BODY:
+            return JSONResponse({"detail": "The request is too large."}, 413, headers)
         try:
             response = await call_next(request)
         except Exception as error:

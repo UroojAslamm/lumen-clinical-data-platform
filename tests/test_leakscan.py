@@ -40,7 +40,7 @@ def raw():
     people = [
         (PATIENT, "999-12-3456", "S99912345", "X12345678X", "Zelda123", "Hoppe456", None)
         + ("123 Kuhlman Station Apt 4", "02134", "42.338175", "-71.02"),
-        ("p-2", "unknown", None, "12345", "José77", "O'Connell601", "Graves12")
+        ("p-2", "unknown", None, "12345", "José77", "O'Example601", "Graves12")
         + ("7 Oak", "02135", "42.1", None),
         ("p-3", None, None, None, "Mark5", "White9", "Bo3", None, None, None, None),
     ]
@@ -151,8 +151,8 @@ def test_id_that_is_not_a_uuid_is_found(identifiers):
         "<td>Jos&eacute;</td>",
         "Jose",
         "/patients?name=Zelda%20Hoppe",
-        "O’Connell",
-        "o'connell601",
+        "O’Example",
+        "o'example601",
         "123 KUHLMAN STATION, Apt. 4",
         PATIENT.replace("-", ""),
         "999123456",

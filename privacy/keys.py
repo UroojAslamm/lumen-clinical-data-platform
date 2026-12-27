@@ -37,7 +37,7 @@ def _create(path: Path) -> None:
     # O_EXCL refuses to overwrite a key that another process created in the meantime.
     descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     with os.fdopen(descriptor, "w", encoding="ascii") as file:
-        _restrict_on_windows(path)  # before the key is written, not after
+        restrict_to_owner(path)  # before the key is written, not after
         file.write(f"{key.hex()}:{_checksum(key)}\n")
 
 
@@ -60,12 +60,16 @@ def _checksum(key: bytes) -> str:
     return hashlib.sha256(b"checksum:" + key).hexdigest()[:8]
 
 
-def _restrict_on_windows(path: Path) -> None:
-    """Windows ignores the POSIX mode, so remove inherited access and keep only the owner."""
+def restrict_to_owner(path: Path) -> None:
+    """Let only the owner read a file, or a folder with everything that is created in it later."""
+    is_folder = path.is_dir()
     if os.name != "nt":
+        path.chmod(0o700 if is_folder else 0o600)
         return
+    # Windows ignores the POSIX mode, so remove inherited access and keep only the owner.
+    access = f"{OWNER_RIGHTS}:{'(OI)(CI)' if is_folder else ''}F"
     icacls = Path(os.environ["SYSTEMROOT"]) / "System32" / "icacls.exe"
-    command = [str(icacls), str(path), "/inheritance:r", "/grant:r", f"{OWNER_RIGHTS}:F"]
+    command = [str(icacls), str(path), "/inheritance:r", "/grant:r", access]
     result = subprocess.run(command, capture_output=True, check=False)  # noqa: S603 - fixed command
     if result.returncode != 0:
         warnings.warn(f"Could not restrict access to {path}. Check its permissions.", stacklevel=2)

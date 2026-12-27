@@ -58,15 +58,14 @@ FROM patients JOIN derived USING (pid) JOIN last_days USING (pid)
 RELEASE_TABLES = (
     """
     CREATE TABLE lumen_release.patients (
-        pid VARCHAR, birth_date DATE, death_date DATE,
-        gender VARCHAR, race VARCHAR, ethnicity VARCHAR, marital VARCHAR
+        pid VARCHAR, birth_date DATE, death_date DATE, gender VARCHAR
     )
     """,
     """
     INSERT INTO lumen_release.patients
     SELECT
         pseudonym, CASE WHEN reaches_90 THEN NULL ELSE birth_date - shift END, death_date - shift,
-        gender, race, ethnicity, marital
+        gender
     FROM patients JOIN patient_map USING (pid)
     ORDER BY ALL
     """,

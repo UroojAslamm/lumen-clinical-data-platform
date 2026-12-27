@@ -21,6 +21,7 @@ from api.spec import CohortSpec, load_spec
 
 QUERIES = Path(__file__).resolve().parent.parent / "queries"
 DIABETES, HBA1C = "44054006", "4548-4"
+LOCAL = "http://127.0.0.1"  # the API answers only to local names
 FULL_QUERY = {
     "title": "Research question",
     "diagnosis": {"code": DIABETES},
@@ -43,8 +44,7 @@ def con():
 
 def create_tables(con):
     con.execute("""
-        CREATE TABLE patients (pid VARCHAR, birth_date DATE, death_date DATE, gender VARCHAR,
-            race VARCHAR, ethnicity VARCHAR, marital VARCHAR);
+        CREATE TABLE patients (pid VARCHAR, birth_date DATE, death_date DATE, gender VARCHAR);
         CREATE TABLE conditions (pid VARCHAR, start_date DATE, stop_date DATE, code VARCHAR,
             description VARCHAR, age INTEGER);
         CREATE TABLE medications (pid VARCHAR, start_date DATE, stop_date DATE, code VARCHAR,
@@ -284,7 +284,7 @@ def folders(release_template, tmp_path):
 
 @pytest.fixture
 def client(folders):
-    return TestClient(create_app(*folders))
+    return TestClient(create_app(*folders), base_url=LOCAL)
 
 
 @pytest.fixture
@@ -332,7 +332,7 @@ def test_a_refusal_contains_no_number(client, query, rule):
 
 def test_the_history_survives_a_new_server(client, folders):
     client.post("/api/count", json=FULL_QUERY)
-    restarted = TestClient(create_app(*folders))
+    restarted = TestClient(create_app(*folders), base_url=LOCAL)
     response = restarted.post("/api/count", json=FULL_QUERY | {"lab": lab(op=">=")})
     assert response.json()["rule"] == "differencing"
 
@@ -441,8 +441,19 @@ def test_the_report_is_returned_unchanged(client, folders):
     assert client.get("/api/report").content == (folders[0] / "report.json").read_bytes()
 
 
+def test_only_local_names_are_answered(client):
+    assert client.get("/api/report", headers={"host": "evil.example"}).status_code == 400
+    assert client.get("/api/report", headers={"host": "localhost:8000"}).status_code == 200
+
+
+def test_a_huge_request_is_refused_before_it_is_read(client):
+    assert client.post("/api/count", content=b" " * 20_000).status_code == 413
+    chunks = (b" " for _ in range(3))  # no length is announced
+    assert client.post("/api/count", content=chunks).status_code == 413
+
+
 def test_before_the_first_run_the_api_says_so(tmp_path):
-    client = TestClient(create_app(tmp_path / "release", tmp_path / "private"))
+    client = TestClient(create_app(tmp_path / "release", tmp_path / "private"), base_url=LOCAL)
     assert client.get("/api/report").status_code == 503
     assert client.get("/api/options").status_code == 503
     assert client.post("/api/count", json=FULL_QUERY).status_code == 503
@@ -507,7 +518,7 @@ def test_the_web_folder_is_served_safely(folders, tmp_path, monkeypatch):
     (web / "index.html").write_text('<script type="importmap">{"imports": {}}</script>')
     (web / "main.js").write_text("export {}")
     monkeypatch.setattr(app_module, "WEB_FOLDER", web)
-    client = TestClient(create_app(*folders))
+    client = TestClient(create_app(*folders), base_url=LOCAL)
 
     page = client.get("/")
     assert "importmap" in page.text
