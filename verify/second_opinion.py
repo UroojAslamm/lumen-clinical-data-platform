@@ -11,9 +11,9 @@ import argparse
 import csv
 import re
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 TYPE_2_DIABETES = "44054006"  # SNOMED
@@ -25,16 +25,21 @@ THRESHOLD_PERCENT = Decimal("5.7")
 MMOL_SLOPE = Decimal("0.09148")
 MMOL_INTERCEPT = Decimal("2.152")
 
-DATE_SHAPE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+DATE_SHAPE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9:.Z+-]+)?")
+NUMBER_SHAPE = re.compile(r"[+-]?[0-9]*[.]?[0-9]+([eE][+-]?[0-9]+)?")
+# Values are compared to six decimals, so a rounding artefact such as 5.7000000000000002 is 5.7.
+SIX_DECIMALS = Decimal("0.000001")
+# No living person has an HbA1c outside this range. Such a value is in another unit.
+POSSIBLE_PERCENT = (Decimal("0.1"), Decimal(25))
 
 
 def parse_day(text: str) -> date | None:
     """Return the calendar date as written (first 10 characters), or None if not a real one."""
-    day = text.strip()[:10]
-    if not DATE_SHAPE.fullmatch(day):
+    text = text.strip()
+    if not DATE_SHAPE.fullmatch(text):
         return None
     try:
-        return date.fromisoformat(day)
+        return date.fromisoformat(text[:10])
     except ValueError:
         return None
 
@@ -48,18 +53,18 @@ def parse_percent(value: str, units: str) -> tuple[Decimal | None, str]:
     """Return (HbA1c in percent, "") or (None, reason for skipping)."""
     if not value.strip():
         return None, "blank value"
-    try:
-        number = Decimal(value.strip())
-    except InvalidOperation:
+    if not NUMBER_SHAPE.fullmatch(value.strip()):
         return None, "value not a number"
-    if not number.is_finite():
-        return None, "value not a number"
+    number = Decimal(value.strip())
     unit = units.strip().lower()
-    if unit == "%":
-        return number, ""
     if unit == "mmol/mol":
-        return MMOL_SLOPE * number + MMOL_INTERCEPT, ""
-    return None, "other unit"
+        number = MMOL_SLOPE * number + MMOL_INTERCEPT
+    elif unit != "%":
+        return None, "other unit"
+    lowest, highest = POSSIBLE_PERCENT
+    if not lowest <= number <= highest:
+        return None, "impossible value"
+    return number.quantize(SIX_DECIMALS, ROUND_HALF_UP), ""
 
 
 def _rows(
@@ -67,15 +72,25 @@ def _rows(
 ) -> Iterator[tuple[str, ...]]:
     """Stream the wanted columns of a file and count every data record, malformed ones too."""
     count = 0
+
+    def complete_lines(lines: Iterable[str]) -> Iterator[str]:
+        """One line is one record. A line with an unclosed quote is counted, then skipped."""
+        nonlocal count
+        for line in lines:
+            if not line.strip():
+                continue
+            count += 1
+            if line.count('"') % 2:
+                skips[f"{path.name}: unclosed quote"] += 1
+            else:
+                yield line.replace("\0", "")
+
     with path.open(encoding="utf-8-sig", errors="replace", newline="") as handle:
-        reader = csv.reader(handle)
-        header = [name.strip() for name in next(reader)]
+        header = [name.strip() for name in next(csv.reader(handle))]
+        reader = csv.reader(complete_lines(handle))
         width = len(header)
         places = [header.index(name) for name in wanted]
         for row in reader:
-            if not row:  # an empty line is not a record
-                continue
-            count += 1
             if len(row) != width:
                 skips[f"{path.name}: wrong number of columns"] += 1
                 continue

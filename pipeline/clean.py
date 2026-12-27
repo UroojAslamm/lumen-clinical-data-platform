@@ -34,12 +34,21 @@ def clean(con: duckdb.DuckDBPyConnection, today: date) -> None:
 def _prepare(con: duckdb.DuckDBPyConnection, today: date) -> None:
     con.execute("""
         -- Blank and padded fields become NULL or trimmed text.
-        CREATE OR REPLACE TEMP MACRO tidy(value) AS nullif(trim(value), '');
+        CREATE OR REPLACE TEMP MACRO tidy(value) AS nullif(trim(value, ' \t\r\n'), '');
+
+        -- Plain numbers only. A cast alone would also read 1_0 as 10.
+        CREATE OR REPLACE TEMP MACRO to_number(value) AS
+            CASE WHEN regexp_full_match(tidy(value), '[+-]?[0-9]*[.]?[0-9]+([eE][+-]?[0-9]+)?')
+                 THEN try_cast(tidy(value) AS DECIMAL(18, 6)) END;
+
+        -- Some files write a missing unit as the word null.
+        CREATE OR REPLACE TEMP MACRO to_unit(value) AS
+            CASE WHEN lower(tidy(value)) <> 'null' THEN tidy(value) END;
 
         -- The calendar date exactly as written. A time after it is ignored, never converted.
         CREATE OR REPLACE TEMP MACRO to_day(value) AS
-            CASE WHEN regexp_full_match(trim(value), '\\d{4}-\\d{2}-\\d{2}([T ].*)?')
-                 THEN try_cast(left(trim(value), 10) AS DATE) END;
+            CASE WHEN regexp_full_match(tidy(value), '[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9:.Z+-]+)?')
+                 THEN try_cast(left(tidy(value), 10) AS DATE) END;
 
         -- Completed years. Someone born on 29 February has a birthday on 1 March in other years.
         CREATE OR REPLACE TEMP MACRO age_on(birth, day) AS
@@ -108,6 +117,7 @@ def _check_events(
     con: duckdb.DuckDBPyConnection,
     file: str,
     day: str,
+    parsed_columns: str = "",
     extra_columns: str = "",
     extra_joins: str = "",
     extra_checks: str = "",
@@ -119,7 +129,8 @@ def _check_events(
             SELECT raw.*, tidy(PATIENT) AS pid, tidy(raw.CODE) AS clean_code, to_day({day}) AS day
                    {extra_columns}
             FROM (
-                SELECT *, {_copy_number(con, f"raw_{file}")} AS copy FROM raw_{file}
+                SELECT *, {_copy_number(con, f"raw_{file}")} AS copy {parsed_columns}
+                FROM raw_{file}
             ) AS raw {extra_joins}
         )
         SELECT parsed.*, birth_date, death_date, CASE
@@ -148,7 +159,7 @@ def _check_stop_dates(con: duckdb.DuckDBPyConnection, file: str) -> None:
 def _clean_conditions(con: duckdb.DuckDBPyConnection) -> None:
     _check_events(con, "conditions", day="START")
     _check_stop_dates(con, "conditions")
-    _flag_conflicts(con, "conditions", "pid, START, clean_code")
+    _flag_conflicts(con, "conditions", "pid, tidy(START), clean_code")
     con.execute("""
         CREATE OR REPLACE TABLE conditions AS
         SELECT pid, day AS start_date,
@@ -175,7 +186,7 @@ def _clean_medications(con: duckdb.DuckDBPyConnection) -> None:
         extra_joins="LEFT JOIN drug_names ON drug_names.name = coalesce(raw.DESCRIPTION, '')",
     )
     _check_stop_dates(con, "medications")
-    _flag_conflicts(con, "medications", "pid, START, clean_code")
+    _flag_conflicts(con, "medications", "pid, tidy(START), clean_code")
     _flag(con, "medications", "no_generic_name", "len(ingredients) = 0")
     con.execute("""
         CREATE OR REPLACE TABLE medications AS
@@ -201,9 +212,8 @@ def _clean_observations(con: duckdb.DuckDBPyConnection) -> None:
         con,
         "observations",
         day="DATE",
+        parsed_columns=", to_number(VALUE) AS amount, lower(to_unit(UNITS)) AS written_unit",
         extra_columns="""
-            , try_cast(tidy(raw.VALUE) AS DECIMAL(18, 6)) AS amount
-            , nullif(lower(tidy(raw.UNITS)), 'null') AS written_unit
             , standard.unit AS standard_unit
             , conversions.unit_rule
             , CASE
@@ -221,12 +231,12 @@ def _clean_observations(con: duckdb.DuckDBPyConnection) -> None:
             LEFT JOIN value_limits AS limits ON limits.code = tidy(raw.CODE)
             LEFT JOIN conversions
                 ON conversions.code = tidy(raw.CODE)
-                AND conversions.from_unit = lower(tidy(raw.UNITS))
-                AND try_cast(tidy(raw.VALUE) AS DECIMAL(18, 6)) >= conversions.min_value
-                AND try_cast(tidy(raw.VALUE) AS DECIMAL(18, 6)) < conversions.max_value
+                AND conversions.from_unit = raw.written_unit
+                AND raw.amount >= conversions.min_value
+                AND raw.amount < conversions.max_value
         """,
         extra_checks=f"""
-            WHEN length(VALUE) > {LONGEST_RESULT} THEN 'signal_payload'
+            WHEN length(tidy(VALUE)) > {LONGEST_RESULT} THEN 'signal_payload'
             WHEN amount IS NOT NULL AND result IS NULL THEN 'unknown_unit'
             WHEN result < reject_below OR result > reject_above THEN 'impossible_value'
         """,
@@ -247,14 +257,14 @@ def _clean_observations(con: duckdb.DuckDBPyConnection) -> None:
         "amount IS NOT NULL AND standard_unit IS NULL",
     )
     _flag_conflicts(
-        con, "observations", "pid, DATE, ENCOUNTER, clean_code, DESCRIPTION, UNITS", "amount"
+        con, "observations", "pid, tidy(DATE), ENCOUNTER, clean_code, DESCRIPTION, UNITS", "amount"
     )
     con.execute("""
         CREATE OR REPLACE TABLE observations AS
         SELECT pid, day AS obs_date, clean_code AS code, tidy(DESCRIPTION) AS description,
                result AS value_num, CASE WHEN amount IS NULL THEN tidy(VALUE) END AS value_text,
-               CASE WHEN amount IS NULL THEN nullif(tidy(UNITS), 'null')
-                    ELSE coalesce(standard_unit, nullif(tidy(UNITS), 'null')) END AS unit,
+               CASE WHEN amount IS NULL THEN to_unit(UNITS)
+                    ELSE coalesce(standard_unit, to_unit(UNITS)) END AS unit,
                age_on(birth_date, day) AS age
         FROM checked WHERE problem IS NULL
     """)

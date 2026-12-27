@@ -1,14 +1,14 @@
 """Step 1: read the four CSV files into text tables, without interpreting any value.
 
-Python's csv module reads each record, because it reports exactly which records are
-malformed. Well-formed records go to a tidy temporary file with their record number, and
-DuckDB loads that file in one fast step. Malformed records go to `raw_malformed`, so the
-cleaning step can log them. Nothing is dropped silently.
+Every line is one record, as in the given files. A stray quote can therefore spoil only its own
+line and never swallow the lines after it. Well-formed records go to a tidy temporary file with
+their record number, and DuckDB loads that file in one fast step. Malformed records go to
+`raw_malformed`, so the cleaning step can log them. Nothing is dropped silently.
 """
 
 import csv
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 import duckdb
@@ -50,7 +50,7 @@ def _load_file(con: duckdb.DuckDBPyConnection, name: str, path: Path) -> int:
             path.open(encoding="utf-8-sig", errors="replace", newline="") as source,
             tidy.open("w", encoding="utf-8", newline="", buffering=1024 * 1024) as target,
         ):
-            reader = csv.reader(line.replace("\0", "") for line in source)
+            reader = csv.reader(_safe_lines(source))
             header = _read_header(reader, name, path)
             rows = _numbered_rows(reader, len(header), malformed)
             csv.writer(target, lineterminator="\n").writerows(rows)
@@ -71,11 +71,18 @@ def _read_header(reader: Iterator[list[str]], name: str, path: Path) -> list[str
     return header
 
 
+def _safe_lines(source: Iterable[str]) -> Iterator[str]:
+    """Skip empty lines. Blank out a line with an unclosed quote, so it becomes malformed."""
+    for line in source:
+        if line.strip():
+            yield "\n" if line.count('"') % 2 else line.replace("\0", "")
+
+
 def _numbered_rows(
     reader: Iterator[list[str]], width: int, malformed: list[int]
 ) -> Iterator[list[str | int]]:
-    """Number the records from 1. An empty line is not a record. Malformed ones are set aside."""
-    for number, row in enumerate(filter(None, reader), start=1):
+    """Number the records from 1 and set the malformed ones aside."""
+    for number, row in enumerate(reader, start=1):
         if len(row) == width:
             yield [number, *row]
         else:
@@ -89,8 +96,14 @@ def _count(con: duckdb.DuckDBPyConnection, table: str) -> int:
 def _create_table(
     con: duckdb.DuckDBPyConnection, table: str, header: list[str], tidy: Path
 ) -> None:
-    """Load the tidy file. Every column is text except row_number, and an empty field is NULL."""
-    columns = {"row_number": "BIGINT"} | dict.fromkeys(header, "VARCHAR")
+    """Load the tidy file. Every column is text except row_number, and an empty field is NULL.
+
+    Columns that are not required get a neutral name, so they cannot clash with a name in the SQL.
+    They are kept because two rows are duplicates only if every column matches.
+    """
+    required = REQUIRED_COLUMNS[table.removeprefix("raw_")]
+    names = [name if name in required else f"extra_{i}" for i, name in enumerate(header)]
+    columns = {"row_number": "BIGINT"} | dict.fromkeys(names, "VARCHAR")
     con.execute(
         f"""
         CREATE OR REPLACE TABLE {table} AS

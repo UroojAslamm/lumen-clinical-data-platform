@@ -19,7 +19,7 @@ RULES = {
     "conflicting_patient": ("rejected", "An earlier valid row already describes this patient ID."),
     "bad_death_date": ("repaired", "The death date is impossible, so it was cleared."),
     # Conditions, medications and observations
-    "unknown_patient": ("rejected", "The patient ID is not in patients.csv."),
+    "unknown_patient": ("rejected", "The patient ID is not in any readable row of patients.csv."),
     "patient_rejected": ("rejected", "The patient is in patients.csv, but that row was rejected."),
     "before_birth": ("rejected", "The event is dated before the patient was born."),
     "after_death": ("flagged", "The event is dated after the patient died."),

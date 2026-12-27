@@ -16,3 +16,6 @@ Choices made while building LUMEN, with the reason for each. Newest at the botto
 | 10 | Dates are the first 10 characters as written. No time zone conversion, although the profile suggests that timestamps are UTC and condition dates are local. | The PDF says to use the calendar dates as written in the files. |
 | 11 | Total protein of 20 g/dL or more, and globulin under 10 g/L, get a corrected unit label. | The labelled value cannot occur in a living person, and the two groups of values do not overlap. Each corrected row is logged. |
 | 12 | ECG images and waveforms (results longer than 1,000 characters) are removed and logged. | They are unique to one patient, so they act like an identifier, and they cannot be counted. |
+| 13 | One line is one record. A line with an unclosed quote is rejected and logged. | The given files have no line breaks inside fields. This way one bad quote cannot swallow the rows after it. |
+| 14 | An HbA1c outside 0.1% to 25% is rejected as impossible. Under 4% or over 20% is kept and flagged. | Values such as 48 "%" are in the wrong unit. Low values are common in this synthetic data, so removing them would change the data silently. |
+| 15 | Lab values are compared to six decimals. | A rounding artefact such as 5.7000000000000002 must not count as above 5.7. |
