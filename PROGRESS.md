@@ -11,14 +11,17 @@ Read this first after any interruption. Do not restart finished work.
 - `verify/`: independent answer. It gives the same patients as the cleaned tables.
 - `docs/DATA_PROFILE.md`.
 - `api/`, `queries/`, `privacy/`, `run.py`: the full run passes on the given folder in about 45 seconds. The raw files, cleaned data and shifted release give the same patients, and the leak scan is clean.
+- `redteam/`: 17 attacks on changed copies of given rows, 0 got through. Each takes about one second.
+- All 634 tests pass. Run them in three parallel groups to save time.
 
-## In progress (one subagent each)
+## In progress
 
-- `redteam/` (rows from the given files, one field changed); `tests/test_clean.py`
+- Two auditors: correctness and privacy (read-only). Fix what they find.
 
 ## Next
 
-- Run `python run.py --data ...` with the real `redteam/sample.py`, then `python run.py redteam`, all tests, audit. Then Phase 4.
+- Phase 4: sketch three different directions, pick the boldest one that runs smoothly, build it.
+- Phase 5: documents, video, static demo, clean-clone test.
 
 ## Notes
 
@@ -27,6 +30,8 @@ Read this first after any interruption. Do not restart finished work.
 ## Commands to verify
 
 ```
-.venv\Scripts\python.exe -c "import duckdb; print(duckdb.connect().execute('select 1').fetchone())"
-git status --short --ignored
+.venv\Scripts\python.exe run.py --data data\coherent-clinical-data-csv
+.venv\Scripts\python.exe run.py redteam
+.venv\Scripts\python.exe -m pytest
+.venv\Scripts\ruff.exe check .
 ```
