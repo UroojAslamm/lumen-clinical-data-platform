@@ -1,10 +1,11 @@
 """Tests for pipeline.drugs: one group per description shape, then general properties."""
 
+import csv
 import time
 
 import pytest
 
-from pipeline.drugs import ingredients
+from pipeline.drugs import BRAND_FILE, ingredients
 
 METFORMIN = ("metformin",)
 
@@ -85,6 +86,12 @@ SHAPES = [
         "{11 (varenicline 0.5 MG Oral Tablet) / 42 (varenicline 1 MG Oral Tablet) } Pack",
         ("varenicline",),
     ),
+    # A number that belongs to the name, and one that is a strength without a unit
+    ("polyethylene glycol 3350", ("polyethylene glycol 3350",)),
+    ("Vitamin D 1000", ("vitamin d",)),
+    ("iodine-131", ("iodine 131",)),
+    ("omega-3 1000 MG Oral Capsule", ("omega-3",)),
+    ("covid-19 vaccine", ("covid-19 vaccine",)),
     # Vaccines
     (
         "0.5 ML influenza A virus A/Hong Kong/4801/2014 X-263B (H3N2) antigen 0.03 MG/ML / "
@@ -110,6 +117,24 @@ METFORMIN_ALONE = [
     "metformin hydrochloride 850 MG Oral Tablet [Glucophage]",
     "Glucophage (metformin hydrochloride)",
     "Metformin (Glucophage)",
+    # Abbreviated forms, HCl, and strengths without a unit or a space
+    "Metformin Tab 500 MG",
+    "Metformin 500",
+    "Metformin-500",
+    "Metformin-500 MG",
+    "metformin HCl",
+    "metformin-HCl 500",
+    "METFORMIN HCL ER 500 MG TAB",
+    "Metformin 500mg tablets",
+    *(
+        f"metformin 500 mg {form}"
+        for form in "tab tabs cap caps inj soln susp er xr sr dr ir".split()
+    ),
+    *(f"metformin {form} 500" for form in "tab tabs cap caps inj soln susp er xr sr dr ir".split()),
+    # A brand beside the generic
+    "Glucophage metformin 500 MG",
+    "metformin Glucophage 500 MG",
+    "Glucophage 500 MG metformin",
 ]
 
 METFORMIN_COMBINED = [
@@ -132,14 +157,76 @@ METFORMIN_COMBINED = [
     ),
 ]
 
+# Every brand-only name in the given data.
+FOLDER_BRANDS = [
+    ("Camila 28 Day Pack", ("norethindrone",)),
+    ("Errin 28 Day Pack", ("norethindrone",)),
+    ("Jolivette 28 Day Pack", ("norethindrone",)),
+    ("Estrostep Fe 28 Day Pack", ("ethinyl estradiol", "ferrous fumarate", "norethindrone")),
+    ("Levora 0.15/30 28 Day Pack", ("ethinyl estradiol", "levonorgestrel")),
+    ("Seasonique 91 Day Pack", ("ethinyl estradiol", "levonorgestrel")),
+    ("Natazia 28 Day Pack", ("dienogest", "estradiol")),
+    ("Norinyl 1+50 28 Day Pack", ("mestranol", "norethindrone")),
+    ("Ortho Tri-Cyclen 28 Day Pack", ("ethinyl estradiol", "norgestimate")),
+    ("Trinessa 28 Day Pack", ("ethinyl estradiol", "norgestimate")),
+    ("Yaz 28 Day Pack", ("drospirenone", "ethinyl estradiol")),
+    ("Mirena 52 MG Intrauterine System", ("levonorgestrel",)),
+    ("Kyleena 19.5 MG Intrauterine System", ("levonorgestrel",)),
+    ("Liletta 52 MG Intrauterine System", ("levonorgestrel",)),
+    (
+        "NuvaRing 0.12/0.015 MG per 24HR 21 Day Vaginal Ring",
+        ("ethinyl estradiol", "etonogestrel"),
+    ),
+    ("Verzenio 100 MG Oral Tablet", ("abemaciclib",)),
+]
+
+METFORMIN_BRANDS = [
+    ("Glucophage", ()),
+    ("Glucophage XR", ()),
+    ("Fortamet", ()),
+    ("Glumetza", ()),
+    ("Riomet", ()),
+    ("Janumet", ("sitagliptin",)),
+    ("Janumet XR", ("sitagliptin",)),
+    ("Zituvimet", ("sitagliptin",)),
+    ("Jentadueto", ("linagliptin",)),
+    ("Invokamet", ("canagliflozin",)),
+    ("Synjardy", ("empagliflozin",)),
+    ("Xigduo XR", ("dapagliflozin",)),
+    ("Kombiglyze XR", ("saxagliptin",)),
+    ("Kazano", ("alogliptin",)),
+    ("Actoplus Met", ("pioglitazone",)),
+    ("Avandamet", ("rosiglitazone",)),
+    ("PrandiMet", ("repaglinide",)),
+    ("Glucovance", ("glyburide",)),
+    ("Metaglip", ("glipizide",)),
+    ("Segluromet", ("ertugliflozin",)),
+    ("Trijardy XR", ("empagliflozin", "linagliptin")),
+    ("Qternmet XR", ("dapagliflozin", "saxagliptin")),
+]
+
+BRAND_VARIANTS = [
+    ("[Lipitor]", ("atorvastatin",)),
+    ("Glucophage-XR 500", ("metformin",)),
+    ("Glucophage500mg", ("metformin",)),
+    ("Janumet XR 50/1000 MG", ("metformin", "sitagliptin")),
+    ("Glucophage / Januvia", ("metformin", "sitagliptin")),
+    ("Norinyl 1+35 28 Day Pack", ("ethinyl estradiol", "norethindrone")),
+    # The longer brand wins over the shorter one inside it
+    ("Diovan HCT 80/12.5 MG", ("hydrochlorothiazide", "valsartan")),
+    ("Claritin-D 24 Hour", ("loratadine", "pseudoephedrine")),
+    ("HumaLOG Mix75/25 KwikPen", ("insulin lispro", "insulin lispro protamine")),
+    ("Humulin 70/30 100 UNT/ML", ("insulin isophane", "insulin regular")),
+    # Device words after a brand are not drug names
+    ("Ventolin HFA", ("albuterol",)),
+    ("Advair Diskus", ("fluticasone", "salmeterol")),
+    ("Lantus SoloStar 100 UNT/ML", ("insulin glargine",)),
+]
+
 NOTHING_TO_NAME = [
-    # Brand only
-    "Camila 28 Day Pack",
-    "Levora 0.15/30 28 Day Pack",
-    "Glucophage 500 MG Oral Tablet",
-    "Janumet XR 50/1000 MG",
-    "Mirena 52 MG Intrauterine System",
-    "NuvaRing 0.12/0.015 MG per 24HR 21 Day Vaginal Ring",
+    # A brand that is not in the table
+    "Zzbrand 28 Day Pack",
+    "500 MG Oral Tablet [Zzbrand]",
     # Devices
     "Lancets",
     "Blood glucose test strips",
@@ -150,7 +237,7 @@ NOTHING_TO_NAME = [
     "/ / [",
     "500 MG",
     "Oral Tablet",
-    "[Lipitor]",
+    "[Zzbrand]",
     "{ } ( ) |",
     "12345",
     None,
@@ -175,6 +262,41 @@ def test_metformin_in_combinations_and_packs(description, partner):
     assert ingredients(description) == tuple(sorted(["metformin", partner]))
 
 
+@pytest.mark.parametrize(("description", "expected"), FOLDER_BRANDS + BRAND_VARIANTS)
+def test_brand_only_names_use_the_table(description, expected):
+    assert ingredients(description) == expected
+
+
+@pytest.mark.parametrize(("brand", "partners"), METFORMIN_BRANDS)
+def test_metformin_brands(brand, partners):
+    expected = tuple(sorted(["metformin", *partners]))
+    assert ingredients(brand) == expected
+    assert ingredients(f"{brand.upper()} 500 MG Oral Tablet") == expected
+
+
+def test_a_generic_in_the_text_wins_over_the_brand():
+    assert ingredients("Janumet metformin 500 MG") == METFORMIN
+    assert ingredients("Lipitor (simvastatin)") == ("simvastatin",)
+
+
+def test_brand_table_format_and_every_row():
+    with BRAND_FILE.open(encoding="utf-8", newline="") as file:
+        rows = list(csv.reader(file))
+    assert rows[0] == ["brand", "ingredients"]
+    brands = [brand for brand, _ in rows[1:]]
+    assert brands == sorted(set(brands))
+    for brand, cell in rows[1:]:
+        names = cell.split(";")
+        assert (brand + cell) == (brand + cell).lower()
+        assert all(name and name == name.strip() for name in [brand, *names])
+        assert names == sorted(set(names))
+        # The table uses the same base names as the grammar.
+        assert all(ingredients(name) == (name,) for name in names)
+        assert ingredients(" / ".join(names)) == tuple(names)
+        # Every brand is found, alone and in a full description.
+        assert ingredients(brand) == ingredients(f"{brand} 10 MG Oral Tablet") == tuple(names)
+
+
 @pytest.mark.parametrize("description", NOTHING_TO_NAME)
 def test_no_generic_name_gives_an_empty_tuple(description):
     assert ingredients(description) == ()
@@ -182,7 +304,7 @@ def test_no_generic_name_gives_an_empty_tuple(description):
 
 @pytest.mark.parametrize(
     "description",
-    [text for text, _ in SHAPES + METFORMIN_COMBINED] + METFORMIN_ALONE,
+    [text for text, _ in SHAPES + METFORMIN_COMBINED + FOLDER_BRANDS] + METFORMIN_ALONE,
 )
 def test_output_is_stable_when_parsed_again(description):
     names = ingredients(description)

@@ -7,16 +7,22 @@ RxNorm descriptions follow a fixed word order, and this module relies on it:
 So the ingredient is the text BEFORE a strength and the dose form is the text AFTER it.
 We never need to know the drug itself, which is why unseen drugs work too.
 
+Brand rule: generic names in the text always win. Only when the text names no generic do we
+look its brands up in reference/brand_names.csv.
+
 Salt rule: salt words at the END of a name are removed, because "metformin hydrochloride"
 and "metformin" are the same ingredient. A name made only of minerals and salts, such as
 "sodium chloride" or "ferrous sulfate", is kept whole, because there the salt is the drug.
 
-Known limit: "Verzenio 100 MG Oral Tablet" (brand) and "Captopril 25 MG Oral Tablet"
-(generic) have the same shape. Only the short BRANDS list separates them, so a brand
-missing from that list comes back under its own name.
+Known limit: "Zzbrand 100 MG Oral Tablet" (a brand missing from the table) and "Captopril
+25 MG Oral Tablet" (generic) have the same shape, so that brand comes back under its own name.
 """
 
+import csv
 import re
+from pathlib import Path
+
+BRAND_FILE = Path(__file__).parent / "reference" / "brand_names.csv"
 
 
 def _words(text: str) -> frozenset[str]:
@@ -25,13 +31,15 @@ def _words(text: str) -> frozenset[str]:
 
 # Release types, routes and dose forms. A name stops at the first of these words.
 FORM_WORDS = _words("""
-    extended delayed immediate sustained controlled modified release osmotic abuse-deterrent
-    xr er sr xl dr odt day hour film-coated coated chewable disintegrating effervescent metered
-    dose dry prefilled powder oral topical vaginal rectal nasal ophthalmic otic buccal sublingual
-    transdermal intravenous intramuscular subcutaneous intrauterine mucosal inhalation inhalant
-    injectable tablet tablets capsule capsules pill caplet lozenge solution suspension syrup elixir
-    cream ointment gel lotion foam paste spray drops patch film implant suppository enema injection
-    injector auto-injector syringe pen cartridge vial inhaler ring system kit pack product chewing
+    extended delayed immediate sustained controlled modified release osmotic abuse-deterrent xr
+    er sr xl dr ir cr la odt day hour film-coated coated chewable disintegrating effervescent
+    metered dose dry prefilled powder oral topical vaginal rectal nasal ophthalmic otic buccal
+    sublingual transdermal intravenous intramuscular subcutaneous intrauterine mucosal
+    inhalation inhalant injectable tablet tablets tab tabs capsule capsules cap caps pill caplet
+    caplets lozenge solution soln suspension susp syrup elixir cream ointment gel lotion foam
+    paste spray drops patch film implant suppository enema injection inj injector auto-injector
+    syringe pen cartridge vial inhaler ring system kit pack product chewing hfa diskus respimat
+    handihaler kwikpen flexpen solostar iud extra strength
 """)
 
 # Words that describe the source or preparation of a drug, not which drug it is.
@@ -56,15 +64,10 @@ MINERALS = _words("""
     cupric manganese chromic bismuth stannous gallium strontium methyl dimethyl ethyl benzyl
 """)
 
-# Well-known US brands, used only to REFUSE a brand-only name. No brand is mapped to a generic.
-BRANDS = _words("""
-    glucophage fortamet glumetza riomet janumet jentadueto synjardy xigduo invokamet januvia
-    jardiance farxiga ozempic trulicity victoza lantus humalog novolog humulin novolin lipitor
-    crestor zocor plavix eliquis xarelto coumadin entresto norvasc diovan lasix synthroid prozac
-    zoloft lexapro cymbalta lyrica neurontin xanax adderall ritalin advair ventolin symbicort
-    spiriva singulair zyrtec claritin allegra benadryl tylenol advil motrin aleve percocet vicodin
-    oxycontin nexium prilosec humira enbrel keytruda herceptin ibrance kisqali verzenio gleevec
-    pulmozyme viagra cialis mirena kyleena liletta skyla paragard nexplanon nuvaring
+# A number after these words is part of the name: "polyethylene glycol 3350", "iodine 131".
+NUMBERED = _words("""
+    glycol peg macrogol polysorbate poloxamer dextran omega interleukin factor iodine iodide xenon
+    indium thallium samarium
 """)
 
 INACTIVE = _words("inert placebo")
@@ -93,6 +96,12 @@ STRENGTH = re.compile(
     rf"(?:(?:/| per )[\d.]{{0,12}} ?{_UNIT})*"
 )
 
+# "metformin-500", "metformin-500 mg", "metformin-hcl" and "glucophage-xr": here the hyphen is
+# only a space. "Omega-3", "interferon beta-1a" and "covid-19" keep theirs.
+LOOSE_HYPHEN = re.compile(
+    rf"(?<=[a-z]{{4}})-(?=\d{{3,}}\b|{_NUMBER} ?{_UNIT}|(?:hcl|er|xr|sr|xl|dr|ir|cr|la|odt)\b)"
+)
+
 # What separates two ingredients. A hyphen counts only between two long words
 # ("sitagliptin-metformin"), never in "interferon beta-1a" or "omega-3".
 SEPARATOR = re.compile(r"[/;&{}]|\s\+\s|\band\b|\bwith\b|(?<=[a-z]{6})-(?=[a-z]{6})")
@@ -100,30 +109,50 @@ SEPARATOR = re.compile(r"[/;&{}]|\s\+\s|\band\b|\bwith\b|(?<=[a-z]{6})-(?=[a-z]{
 BIOLOGIC_SUFFIX = re.compile(r"(?<=[a-z]{6})-[a-z]{4}\b")
 
 
+def _read_brands() -> dict[str, tuple[str, ...]]:
+    with BRAND_FILE.open(encoding="utf-8", newline="") as file:
+        return {row["brand"]: tuple(row["ingredients"].split(";")) for row in csv.DictReader(file)}
+
+
+BRANDS = _read_brands()  # read once, at import
+# The longest brand is tried first, so "diovan hct" wins over "diovan". The last part stops
+# "claritin" from matching inside an unlisted variant such as "claritin-x".
+BRAND = re.compile(
+    rf"(?<![a-z0-9-])(?:{'|'.join(map(re.escape, sorted(BRANDS, key=len, reverse=True)))})"
+    r"(?![a-z]|-[a-z]\b)"
+)
+
+
 def ingredients(description: str) -> tuple[str, ...]:
     """Return the sorted, unique, lower-case generic names in a drug description.
 
-    An empty tuple means "no generic name found" (blank input, a device, or only a brand),
-    so the caller can flag the row. This function never raises.
+    An empty tuple means "no generic name found" (blank input, a device, or an unknown
+    brand in brackets or in a calendar pack), so the caller can flag the row.
+    This function never raises.
     """
     if not isinstance(description, str):
         return ()
-    text = " ".join(description.lower().split())
-    text = BRAND_IN_BRACKETS.sub(" ", text)
-    text = APPLICATION_NUMBER.sub(" ", text)
-    text = VIRUS_STRAIN.sub(" ", text)
+    text = LOOSE_HYPHEN.sub(" ", " ".join(description.lower().split()))
     if DEVICES.intersection(text.split()):
         return ()
+    names = _generic_names(BRAND.sub(" ", BRAND_IN_BRACKETS.sub(" ", text)))
+    if not names:
+        names = {name for brand in BRAND.findall(text) for name in BRANDS[brand]}
+    return tuple(sorted(names))
 
+
+def _generic_names(text: str) -> set[str]:
+    """Return the names that the grammar finds in a text without brands."""
+    text = APPLICATION_NUMBER.sub(" ", text)
+    text = VIRUS_STRAIN.sub(" ", text)
     # Mark strengths first, so that the "/" in "MG/ML" is gone before we split on "/".
     text = STRENGTH.sub(" | ", text)
     if CALENDAR_PACK.search(text) and "|" not in text:
-        return ()
+        return set()
     # Twice, because a pack item can hold a name that has its own parentheses.
     text = PARENTHESES.sub(r" / \1 / ", PARENTHESES.sub(r" / \1 / ", text))
-
     names = {_name_of(part) for part in SEPARATOR.split(text)}
-    return tuple(sorted(name for name in names if _is_generic(name)))
+    return {name for name in names if _is_generic(name)}
 
 
 def _name_of(part: str) -> str:
@@ -148,6 +177,7 @@ def _clean(piece: str) -> str:
         if word in FORM_WORDS:
             words = words[:position]
             break
+    words = _strip_strength_number(words)
 
     # "Regular Insulin Human" and "insulin, regular, human" are both "insulin regular".
     if "insulin" in words:
@@ -161,6 +191,16 @@ def _clean(piece: str) -> str:
     return re.sub(r"\b([a-z]) (\d{1,2})$", r"\1\2", name)
 
 
+def _strip_strength_number(words: list[str]) -> list[str]:
+    """Drop a trailing number without a unit, as in "metformin 500", but keep "vitamin b 12"."""
+    while len(words) > 1 and re.fullmatch(r"\d[\d.,]*", words[-1]):
+        is_vitamin = len(words[-2]) == 1 and len(words[-1]) <= 2
+        if is_vitamin or words[-2] in NUMBERED:
+            break
+        words = words[:-1]
+    return words
+
+
 def _strip_salts(words: list[str]) -> list[str]:
     """Drop trailing salt words, unless the whole name is minerals and salts."""
     removable = SALTS | MINERALS
@@ -172,7 +212,7 @@ def _strip_salts(words: list[str]) -> list[str]:
 
 
 def _is_generic(name: str) -> bool:
-    """Reject fragments, inactive pack items, lone qualifiers and known brands."""
+    """Reject fragments, inactive pack items, and lone qualifiers."""
     if not re.search(r"[a-z]{3}", name):
         return False
-    return name.split()[0] not in BRANDS | INACTIVE and name not in QUALIFIERS
+    return name.split()[0] not in INACTIVE and name not in QUALIFIERS

@@ -12,12 +12,11 @@ Read this first after any interruption. Do not restart finished work.
 - `docs/DATA_PROFILE.md`.
 - `api/`, `queries/`, `privacy/`, `run.py`: the full run passes on the given folder in about 45 seconds. The raw files, cleaned data and shifted release give the same patients, and the leak scan is clean.
 - `redteam/`: 17 attacks on changed copies of given rows, 0 got through. Each takes about one second.
-- All 634 tests pass. Run them in three parallel groups to save time.
+- Run the tests in three parallel groups to save time.
 
 ## In progress
 
-- Both audits are done and their findings are fixed, except two small agents still at work:
-  `pipeline/drugs.py` with a brand table, and `tests/test_reference.py`. Then run all tests once more.
+- Both audits are done and fixed. All 803 tests pass. Phases 1 to 3 are complete.
 - Phase 4 is prepared: `design/DIRECTIONS.md` (direction C, inside the vessel, is chosen) and `docs/WEB.md` (contract).
   three.js and the fonts are in `web/`.
 

@@ -51,7 +51,7 @@ EVERY_RULE = {
     ],
     "medications": [
         {},  # 1 kept
-        {"CODE": "c2", "DESCRIPTION": "Glucophage"},  # 2 no_generic_name
+        {"CODE": "c2", "DESCRIPTION": "Zzbrand 28 Day Pack"},  # 2 no_generic_name
         {"START": ""},  # 3 missing_required
         ["too short"],  # 4 malformed_row
     ],
