@@ -20,6 +20,10 @@ Read this first after any interruption. Do not restart finished work.
 - Phase 4 is prepared: `design/DIRECTIONS.md` (direction C, inside the vessel, is chosen) and `docs/WEB.md` (contract).
   three.js and the fonts are in `web/`.
 
+- Web app state (27 Dec, 22:00): `web/scene/` and `web/js/` both work together against the real API. All six chapters
+  render on the AMD 820M. Two subagents (scene, interface) were still polishing when the API had errors. If they are
+  gone: check every chapter by screenshot, test the frost, attacks, phone layout, keyboard and frame times.
+
 ## Next
 
 - Phase 4: build `web/scene/` and `web/js/` with two subagents, then screenshots, speed check and polish. The laptop has a weak integrated graphics chip (AMD 820M).

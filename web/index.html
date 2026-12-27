@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en" data-mode="live" data-report="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LUMEN: a mini clinical data platform</title>
+  <meta name="description" content="Raw clinical records go in. Only private, queryable counts come out.">
+  <meta name="theme-color" content="#FBF8F2">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports": {"three": "./vendor/three.module.js"}}</script>
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#question">Skip to the research question</a>
+
+  <div class="still" aria-hidden="true"></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <p class="demo-label" id="demo-label" hidden>Static demo. The answers are recorded, not live.</p>
+
+  <nav class="thread" aria-label="Chapters">
+    <a href="#intake">Intake</a>
+    <a href="#valve">Valve</a>
+    <a href="#light">White light</a>
+    <a href="#chamber">Chamber</a>
+    <a href="#defence">Defence</a>
+    <a href="#frost">Frost</a>
+  </nav>
+
+  <div class="notice" id="notice" role="alert" hidden>
+    <p id="notice-text"></p>
+    <button type="button" class="quiet" id="notice-retry">Try again</button>
+  </div>
+
+  <main>
+    <section data-chapter="intake" id="intake" aria-labelledby="intake-title">
+      <header class="opening">
+        <h1 id="intake-title">LUMEN</h1>
+        <p class="promise">Raw clinical records go in. Only&nbsp;private, queryable counts come&nbsp;out.</p>
+        <p class="hint" aria-hidden="true">Scroll to enter the vessel</p>
+      </header>
+
+      <div class="scene-text aside">
+        <p class="entry"><dfn>lumen</dfn> <i>noun</i></p>
+        <ul class="senses">
+          <li>The open space inside a vessel.</li>
+          <li>A unit of light.</li>
+        </ul>
+        <p class="small">You are inside one now. Pearls are illustrative. None of them stands for a patient.</p>
+      </div>
+
+      <div class="wide">
+        <h2>Four streams join.</h2>
+        <ul class="streams" id="streams"></ul>
+      </div>
+    </section>
+
+    <section data-chapter="valve" id="valve" aria-labelledby="valve-title">
+      <header class="act">
+        <h2 id="valve-title">Nothing disappears in&nbsp;silence.</h2>
+        <p>Each row passes the valve once. What is removed, repaired or flagged is written down, with the rule and the reason.</p>
+      </header>
+
+      <div class="wide">
+        <dl class="verdicts" id="verdicts"></dl>
+        <p class="small">These are entries in the log. One row can have more than one.</p>
+      </div>
+
+      <div class="wide glass">
+        <h3 id="ledger-title">The quarantine log</h3>
+        <table class="ledger" aria-labelledby="ledger-title">
+          <thead>
+            <tr><th scope="col">Rule</th><th scope="col">File</th><th scope="col">Action</th><th scope="col">Rows</th></tr>
+          </thead>
+          <tbody id="ledger"></tbody>
+        </table>
+        <details class="fold" id="quiet-rules">
+          <summary></summary>
+          <ul></ul>
+        </details>
+      </div>
+
+      <div class="wide">
+        <h3>Every row is accounted for.</h3>
+        <ul class="balance" id="balance"></ul>
+      </div>
+    </section>
+
+    <section data-chapter="light" id="light" aria-labelledby="light-title">
+      <header class="act">
+        <h2 id="light-title">The light takes the&nbsp;names.</h2>
+        <p>Every pearl loses its colour here. What is left can be counted, but it no longer says who it was.</p>
+      </header>
+
+      <ol class="changes wide">
+        <li>
+          <h3>A new name</h3>
+          <p>Each patient ID becomes a pseudonym, made with a secret key. Without the key, nobody can compute it or check a guess.</p>
+        </li>
+        <li>
+          <h3>A shifted calendar</h3>
+          <p>All dates of one patient move back by the same secret number of days, up to two years. The time between events stays exact.</p>
+        </li>
+        <li>
+          <h3>A soft edge on age</h3>
+          <p>Ages over ninety are shown as ninety, and those birth dates are left out.</p>
+        </li>
+      </ol>
+
+      <div class="scene-text withheld">
+        <h3>Never released</h3>
+        <p>Names, addresses, coordinates, social security numbers, passports, driving licences, race, ethnicity, marital status, birthplace, healthcare costs.</p>
+      </div>
+
+      <div class="wide">
+        <h3>Checked before anything was released</h3>
+        <ul class="checks" id="checks"></ul>
+      </div>
+
+      <div class="scene-text honest">
+        <p class="statement">This is pseudonymized data. It&nbsp;is&nbsp;not&nbsp;anonymous.</p>
+        <p>Someone with the secret key, or with enough outside knowledge, could still recognise a person. That is why no record leaves the vessel, only counts, and every count has to pass a guard.</p>
+      </div>
+    </section>
+
+    <section data-chapter="chamber" id="chamber" aria-labelledby="chamber-title">
+      <h2 class="unseen" id="chamber-title">The research question</h2>
+      <form class="question" id="question" tabindex="-1" aria-label="Research question" novalidate>
+        <p class="sentence">
+          How many patients with
+          <select id="diagnosis" aria-label="Diagnosis"></select><span class="part" data-when="drug">,
+          who were <input id="age" type="number" min="0" max="90" step="1" inputmode="numeric" aria-label="Minimum age at the first prescription">
+          or over when they started</span><span class="part" data-when="no-drug">, taking</span>
+          <select id="drug" aria-label="Drug"></select>,
+          had <span class="part" data-when="lab" id="article">an</span>
+          <select id="lab" aria-label="Lab test"></select><span class="part" data-when="lab">
+            <select id="operator" aria-label="Comparison">
+              <option value="&gt;">above</option>
+              <option value="&gt;=">at or above</option>
+              <option value="&lt;">below</option>
+              <option value="&lt;=">at or below</option>
+            </select>
+            <input id="limit" type="number" step="any" inputmode="decimal" aria-label="Limit, in the standard unit of the test"></span><span class="part" data-when="drug lab">
+            <select id="timing" aria-label="Time of the lab test">
+              <option value="after_first_drug">on a later day</option>
+              <option value="same_day_or_after_first_drug">on the same day or later</option>
+              <option value="any">at any time</option>
+            </select></span>?
+        </p>
+        <p class="problem" id="problem" role="alert"></p>
+        <div class="ask">
+          <button type="submit" class="primary" id="ask">Ask the data</button>
+          <div class="examples" id="examples" role="group" aria-label="Example questions"></div>
+        </div>
+      </form>
+
+      <div class="answer" id="answer" role="status" aria-live="polite" aria-atomic="true">
+        <p class="count" id="count"></p>
+        <p class="caption" id="caption"></p>
+      </div>
+
+      <div class="wide">
+        <h3>How the group narrows</h3>
+        <p class="small">The official question, one condition at a time.</p>
+        <div class="narrowing" id="narrowing"></div>
+      </div>
+
+      <div class="wide glass">
+        <h3>What if one rule were different?</h3>
+        <p class="small">The official question again, with a single choice changed.</p>
+        <ul class="stability" id="stability"></ul>
+      </div>
+    </section>
+
+    <section data-chapter="defence" id="defence" aria-labelledby="defence-title">
+      <header class="act">
+        <h2 id="defence-title">Now try to harm&nbsp;it.</h2>
+        <p>Each vial holds one bad input: a given row with a single field changed, or a hostile query. Drag it into the vessel, or press it.</p>
+      </header>
+
+      <div class="wide laboratory">
+        <div class="mouth" id="mouth">
+          <div class="verdict" id="verdict" role="status" aria-live="polite" aria-atomic="true">
+            <p class="invite">Drop a vial here, or press one</p>
+          </div>
+        </div>
+        <ul class="rack" id="rack" aria-label="Bad inputs"></ul>
+      </div>
+    </section>
+
+    <section data-chapter="frost" id="frost" aria-labelledby="frost-title">
+      <header class="act">
+        <h2 id="frost-title">Some answers stay&nbsp;frozen.</h2>
+        <p>When a count could point to a person, the guard gives no number at all. The browser never receives it.</p>
+        <button type="button" class="primary" id="freeze">Ask about too few people</button>
+        <p class="problem" id="freeze-problem" role="status"></p>
+      </header>
+
+      <div class="wide limits">
+        <div>
+          <h3>What the guard stops</h3>
+          <ul>
+            <li>A count of fewer than ten patients.</li>
+            <li>A count that leaves out fewer than ten patients.</li>
+            <li>Two answers whose difference would isolate fewer than ten patients.</li>
+            <li>Requests for names or rows, and free SQL. The question has no place for them.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What it cannot stop</h3>
+          <ul>
+            <li>Three or more answers combined with care. It compares answers in pairs.</li>
+            <li>Outside knowledge that someone already has about a patient.</li>
+            <li>A person who holds the secret key or the release files. It guards the counts, not the disk.</li>
+          </ul>
+        </div>
+      </div>
+
+      <footer>
+        <p class="signature">LUMEN</p>
+        <p>By Urooj Aslam for the Dumroo Hackathon. The records are synthetic, from the Coherent Data Set by MITRE.</p>
+      </footer>
+    </section>
+  </main>
+
+  <dialog class="frost" id="frost-screen" aria-labelledby="frost-reason" aria-describedby="frost-detail">
+    <div class="frost-veil"></div>
+    <canvas aria-hidden="true"></canvas>
+    <canvas aria-hidden="true"></canvas>
+    <div class="frost-message">
+      <p class="frost-kicker">The guard refused</p>
+      <h2 id="frost-reason"></h2>
+      <p id="frost-detail"></p>
+      <button type="button" class="primary" id="thaw">Let it thaw</button>
+    </div>
+  </dialog>
+
+  <noscript><p class="notice">LUMEN needs JavaScript to read its report.</p></noscript>
+</body>
+</html>
