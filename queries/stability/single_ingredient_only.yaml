@@ -1,0 +1,6 @@
+# Changes one choice: combination drugs that contain metformin do not count.
+title: Metformin as the only ingredient
+diagnosis: {code: "44054006"}
+drug: {ingredient: metformin, form: single_ingredient}
+min_age_at_drug_start: 18
+lab: {code: "4548-4", op: ">", value: 5.7, when: after_first_drug}

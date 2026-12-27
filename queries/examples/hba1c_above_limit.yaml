@@ -1,0 +1,2 @@
+title: Any HbA1c result above the limit
+lab: {code: "4548-4", op: ">", value: 5.7, when: any}

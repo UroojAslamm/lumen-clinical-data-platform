@@ -1,0 +1,6 @@
+# Adults with type 2 diabetes who started metformin and later had an HbA1c result above 5.7.
+title: Research question
+diagnosis: {code: "44054006"}
+drug: {ingredient: metformin, form: any}
+min_age_at_drug_start: 18
+lab: {code: "4548-4", op: ">", value: 5.7, when: after_first_drug}

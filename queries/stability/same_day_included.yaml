@@ -1,0 +1,6 @@
+# Changes one choice: a result on the day metformin started also counts.
+title: Same-day results included
+diagnosis: {code: "44054006"}
+drug: {ingredient: metformin, form: any}
+min_age_at_drug_start: 18
+lab: {code: "4548-4", op: ">", value: 5.7, when: same_day_or_after_first_drug}
