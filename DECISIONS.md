@@ -11,7 +11,7 @@ Choices made while building LUMEN, with the reason for each. Newest at the botto
 | 5 | The dataset, the problem PDF, keys and all pipeline outputs are git-ignored from the first commit. | They must never reach the public repository. |
 | 6 | GitHub Pages serves the `docs/` folder of `main`. | One branch and no build workflow. No patient row is ever published there. See 22. |
 | 7 | The build uses more, smaller subagents than the plan's limit of three: about six at once, with only one allowed to load large files into memory. | Entrant's request during the build. Free memory on the laptop is the limiting factor. |
-| 8 | `docs/FINALS_PREP.md` and `SUBMIT.md` stay on the laptop and are git-ignored. | They are private preparation notes, and the repository is public. |
+| 8 | `docs/FINALS_PREP.md` and `SUBMIT.md` are git-ignored. The entrant gets them as files. | They are private preparation notes, and the repository is public. |
 | 9 | No invented patients. Bad inputs and test folders are made from the given CSV files, by copying rows and changing one field. The fake-patient generator in the plan was written, then removed before it was committed. | The PDF says to use only the given data and test data created from it. The entrant asked for the same. |
 | 10 | Dates are the first 10 characters as written. No time zone conversion, although the profile suggests that timestamps are UTC and condition dates are local. | The PDF says to use the calendar dates as written in the files. |
 | 11 | Total protein of 20 g/dL or more, and globulin under 10 g/L, get a corrected unit label. | The labelled value cannot occur in a living person, and the two groups of values do not overlap. Each corrected row is logged. |

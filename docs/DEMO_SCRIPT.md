@@ -3,12 +3,12 @@
 The answer first, then the attacks. Every number below comes from the given files.
 
 **Before you start:** run the pipeline once and open the web app, so nothing has to load. Use the Python from `.venv`.
-Have a second terminal ready. If anything fails, play the video from the public page.
+Have a second terminal ready. The live run writes to its own folder, `out/demo`, so it cannot disturb the open app. If anything fails, play the video from the public page.
 
 | Time | Show | Say |
 |---|---|---|
 | 0:00 | Web app, opening screen | "This is LUMEN. Raw clinical records go in. Only private counts come out." |
-| 0:10 | Terminal: `python run.py --data data/coherent-clinical-data-csv` | "One command. It reads 1.9 million rows, cleans them, hides the identities and checks itself. While it runs, let me show you the answer." |
+| 0:10 | Terminal: `python run.py --data data/coherent-clinical-data-csv --out out/demo` | "One command. It reads 1.9 million rows, cleans them, hides the identities and checks itself. While it runs, let me show you the answer." |
 | 0:25 | Web app, chapter Chamber. Press **Ask the data** | "The research question is one sentence. The answer is 66 patients. The raw files, the cleaned data and the date-shifted release all give the same patients." |
 | 0:45 | Scroll to **How the group narrows** | "382 people have type 2 diabetes. 215 of them were prescribed metformin, all as adults. 66 had a high HbA1c on a later day." |
 | 0:55 | Scroll to **What if one rule were different?** | "Does the answer depend on our choices? Two variants are the same. Two are hidden, because they are so close to 66 that the difference would point to a few people." |

@@ -8,7 +8,7 @@
 *.parquet
 
 # Generated outputs, logs and query history
-/out/
+/out*/
 /outputs/
 /logs/
 *.log
@@ -19,6 +19,7 @@
 *.key
 /secrets/
 /.lumen/
+cookies.txt
 
 # Problem statement (belongs to the organisers)
 /problem/

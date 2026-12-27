@@ -81,8 +81,8 @@ Use the Python from `.venv`, as in the quick start.
 | medications | 371,210 | 371,210 | 0 | 0 |
 | observations | 1,480,409 | 1,406,403 | 0 | 74,006 |
 
-Removed: 70,613 results that reveal an exact age over 90 or a very private fact, 2,144 ECG images and waveforms, and
-1,249 exact copies. The [proposal](docs/proposal.pdf) lists the other rules.
+Removed: 70,613 quality-of-life scores (two of them add up to the exact age) and very private results, 2,144 ECG images
+and waveforms, and 1,249 exact copies. The [proposal](docs/proposal.pdf) lists the other rules.
 
 ## Two features to look at
 
@@ -109,7 +109,8 @@ that `LUMEN_DATA` names. Without the files they are skipped and all others still
 ## Honest limits
 
 - The release file is pseudonymized, **not anonymous**. Never share it. Researchers get counts only.
-- The guard compares answers in pairs. Three or more answers, combined with care, could still isolate a person.
+- The guard compares answers in pairs. Three or more answers, combined with care, could still isolate a person. A refusal
+  also shows that a group is small or close to an earlier one, but never the number.
 - Unit rules, plausibility limits and the brand name table come from general knowledge. No clinician reviewed them.
 - Dates are used as written in the files, without time zone conversion.
 

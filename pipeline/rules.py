@@ -37,7 +37,8 @@ RULES = {
     "signal_payload": ("removed", "The value is an image or a waveform, not a result to count."),
     "withheld_result": (
         "removed",
-        "The result reveals an exact age over 90 or a very private fact. See withheld_tests.csv.",
+        "A quality-of-life score that can reveal the exact age, or a very private fact. "
+        "See withheld_tests.csv.",
     ),
     "blank_value": ("flagged", "The result is blank, so it cannot match any lab question."),
     "not_a_number": ("flagged", "The result is marked numeric but is not a number. Kept as text."),
