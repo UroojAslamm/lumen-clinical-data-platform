@@ -1,6 +1,7 @@
 # Clinical data: never committed, even though it is synthetic
 /data/
 *.csv
+!/pipeline/reference/*.csv
 *.zip
 *.duckdb
 *.duckdb.wal

@@ -1,0 +1,22 @@
+code,from_unit,min_value,max_value,slope,intercept,rule,note
+4548-4,mmol/mol,,,0.09148,2.152,unit_converted,HbA1c: IFCC mmol/mol to NGSP percent (master equation)
+2339-0,mmol/L,,,18.016,0,unit_converted,Glucose: molar mass 180.16 g/mol
+2345-7,mmol/L,,,18.016,0,unit_converted,Glucose: molar mass 180.16 g/mol
+2093-3,mmol/L,,,38.67,0,unit_converted,Total cholesterol: molar mass 386.7 g/mol
+2085-9,mmol/L,,,38.67,0,unit_converted,HDL cholesterol: molar mass 386.7 g/mol
+18262-6,mmol/L,,,38.67,0,unit_converted,LDL cholesterol: molar mass 386.7 g/mol
+2571-8,mmol/L,,,88.57,0,unit_converted,Triglycerides: average molar mass 885.7 g/mol
+38483-4,umol/L,,,0.01131,0,unit_converted,Creatinine: molar mass 113.1 g/mol
+2160-0,umol/L,,,0.01131,0,unit_converted,Creatinine: molar mass 113.1 g/mol
+718-7,g/L,,,0.1,0,unit_converted,Hemoglobin: 10 dL in 1 L
+29463-7,[lb_av],,,0.45359237,0,unit_converted,Body weight: international pound
+8302-2,[in_i],,,2.54,0,unit_converted,Body height: international inch
+8310-5,[degF],,,0.5555555556,-17.7777777778,unit_converted,Body temperature: Fahrenheit to Celsius
+1742-6,[iU]/L,,,1,0,unit_spelling,ALT: the same unit written two ways
+1920-8,[iU]/L,,,1,0,unit_spelling,AST: the same unit written two ways
+6768-6,[iU]/L,,,1,0,unit_spelling,Alkaline phosphatase: the same unit written two ways
+33914-3,mL/min,,,1,0,unit_spelling,eGFR: LOINC defines 33914-3 as normalized to 1.73 m2
+2885-2,g/dL,20,,0.1,0,unit_mislabelled,Total protein: 20 g/dL or more cannot occur; the value is in g/L
+2885-2,g/L,,,0.1,0,unit_converted,Total protein: 10 dL in 1 L
+10834-0,g/L,,10,1,0,unit_mislabelled,Globulin: under 10 g/L is not plausible; the value is in g/dL
+10834-0,g/L,10,,0.1,0,unit_converted,Globulin: 10 dL in 1 L
