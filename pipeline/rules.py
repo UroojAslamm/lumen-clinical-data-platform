@@ -42,7 +42,10 @@ RULES = {
     "blank_value": ("flagged", "The result is blank, so it cannot match any lab question."),
     "not_a_number": ("flagged", "The result is marked numeric but is not a number. Kept as text."),
     "unknown_unit": ("rejected", "There is no documented conversion for this test and unit."),
-    "unit_not_in_table": ("flagged", "The test is not in the unit table. Its unit is unchanged."),
+    "unit_not_in_table": (
+        "flagged",
+        "The test is not in our unit table. Its most common unit in the file is the standard.",
+    ),
     "unit_converted": ("repaired", "The value was converted to the standard unit for the test."),
     "unit_spelling": ("repaired", "The unit was written differently. The value is unchanged."),
     "unit_mislabelled": ("repaired", "The unit label contradicts the value and was corrected."),

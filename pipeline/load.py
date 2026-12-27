@@ -30,13 +30,18 @@ class DataFolderError(Exception):
     """The folder does not have the expected layout."""
 
 
-def load_folder(con: duckdb.DuckDBPyConnection, folder: Path) -> dict[str, int]:
-    """Create one raw_<file> text table per CSV file. Return the number of records read."""
+def find_files(folder: Path) -> dict[str, Path]:
+    """Return the four files, or say which ones are missing."""
     paths = {name: Path(folder) / f"{name}.csv" for name in REQUIRED_COLUMNS}
     missing = [path.name for path in paths.values() if not path.is_file()]
     if missing:
-        raise DataFolderError(f"Missing in the data folder: {', '.join(missing)}")
+        raise DataFolderError(f"Not found in {folder}: {', '.join(missing)}")
+    return paths
 
+
+def load_folder(con: duckdb.DuckDBPyConnection, folder: Path) -> dict[str, int]:
+    """Create one raw_<file> text table per CSV file. Return the number of records read."""
+    paths = find_files(folder)
     con.execute("CREATE OR REPLACE TABLE raw_malformed (file VARCHAR, row_number BIGINT)")
     return {name: _load_file(con, name, path) for name, path in paths.items()}
 

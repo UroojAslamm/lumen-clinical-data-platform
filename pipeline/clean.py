@@ -205,7 +205,17 @@ def _clean_observations(con: duckdb.DuckDBPyConnection) -> None:
                coalesce(min_value::DECIMAL(18, 6), -1e11) AS min_value,
                coalesce(max_value::DECIMAL(18, 6), 1e11) AS max_value,
                slope::DECIMAL(18, 10) AS slope, intercept::DECIMAL(18, 10) AS intercept
-        FROM unit_rules
+        FROM unit_rules;
+
+        -- One unit per test. A test that is not in our table gets its most common unit in the file.
+        CREATE OR REPLACE TEMP TABLE standard_units AS
+        SELECT code, unit, true AS in_table FROM canonical_units
+        UNION ALL
+        SELECT tidy(CODE), mode(to_unit(UNITS) ORDER BY to_unit(UNITS)), false
+        FROM raw_observations
+        WHERE to_number(VALUE) IS NOT NULL
+          AND tidy(CODE) NOT IN (SELECT code FROM canonical_units)
+        GROUP BY tidy(CODE)
     """)
     _check_events(
         con,
@@ -214,6 +224,7 @@ def _clean_observations(con: duckdb.DuckDBPyConnection) -> None:
         parsed_columns=", to_number(VALUE) AS amount, lower(to_unit(UNITS)) AS written_unit",
         extra_columns="""
             , standard.unit AS standard_unit
+            , standard.in_table
             , conversions.unit_rule
             , CASE
                 WHEN unit_rule IS NOT NULL
@@ -226,7 +237,7 @@ def _clean_observations(con: duckdb.DuckDBPyConnection) -> None:
             , limits.flag_above::DOUBLE AS flag_above
         """,
         extra_joins="""
-            LEFT JOIN canonical_units AS standard ON standard.code = tidy(raw.CODE)
+            LEFT JOIN standard_units AS standard ON standard.code = tidy(raw.CODE)
             LEFT JOIN value_limits AS limits ON limits.code = tidy(raw.CODE)
             LEFT JOIN conversions
                 ON conversions.code = tidy(raw.CODE)
@@ -254,7 +265,7 @@ def _clean_observations(con: duckdb.DuckDBPyConnection) -> None:
         con,
         "observations",
         "unit_not_in_table",
-        "amount IS NOT NULL AND standard_unit IS NULL",
+        "amount IS NOT NULL AND NOT in_table",
     )
     _flag_conflicts(
         con, "observations", "pid, tidy(DATE), ENCOUNTER, clean_code, DESCRIPTION, UNITS", "amount"

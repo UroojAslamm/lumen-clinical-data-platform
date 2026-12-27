@@ -23,3 +23,5 @@ Choices made while building LUMEN, with the reason for each. Newest at the botto
 | 17 | Race, ethnicity and marital status are not released. | No query uses them, and together with the other fields they single out most patients. |
 | 18 | The attack sample on disk has no names, addresses or ID numbers, and its IDs are new. | The privacy audit found full identities in the first version. The attacks never needed them. |
 | 19 | The guard compares pairs of queries. Three or more combined queries are explained, not blocked. | The PDF asks for a written explanation. Refusing every small overlap would refuse most honest questions after a few queries. |
+| 20 | A lab test that is not in our unit table gets its most common unit in the file as the standard. Rows in another unit are rejected and logged. | One unit per test must also hold in a folder with new tests, and we never guess a conversion. |
+| 21 | Any metformin row includes rows that give only a brand name, such as Glucophage. | The PDF says "any metformin row". The given files have no such row, but another folder might. |

@@ -480,7 +480,7 @@ def test_unknown_and_blank_units_and_unknown_codes(tmp_path):
         ("unknown_unit",),
         ("high", "mg", "not_a_number"),
         (Decimal(5), "mg", "unit_not_in_table"),
-        (Decimal(5), None, "unit_not_in_table"),
+        ("unknown_unit",),  # the file gives x-1 in mg, so a result without a unit is unclear
     ]
 
 

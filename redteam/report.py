@@ -4,7 +4,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-from redteam.attacks import GOT_THROUGH, run_attacks
+from redteam.attacks import GOT_THROUGH, NOT_RUN, run_attacks
 
 DEFAULT_SAMPLE = Path("out/private/sample")
 
@@ -20,7 +20,10 @@ def main(sample: Path = DEFAULT_SAMPLE) -> int:
         _print_field("reason", result.reason)
         print()
     got_through = sum(result.outcome == GOT_THROUGH for result in results)
-    print(f"{len(results)} attacks, {got_through} got through.")
+    not_run = sum(result.outcome == NOT_RUN for result in results)
+    print(f"{len(results) - not_run} attacks, {got_through} got through.")
+    if not_run:
+        print(f"{not_run} attacks had no suitable row in this data and were not run.")
     return 1 if got_through else 0
 
 

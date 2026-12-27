@@ -98,11 +98,16 @@ class Identifiers:
         return len(self.skipped)
 
     @classmethod
-    def from_raw(cls, con: duckdb.DuckDBPyConnection) -> "Identifiers":
-        """Collect the originals from the raw text tables of the staging connection."""
+    def from_raw(cls, con: duckdb.DuckDBPyConnection, own_text: str = "") -> "Identifiers":
+        """Collect the originals from the raw text tables of the staging connection.
+
+        own_text holds the fixed sentences that the program itself prints. Their words are ordinary:
+        without this, a patient named Blank would clash with the reason "The result is blank".
+        """
         found = cls()
         texts = con.execute(RELEASED_TEXTS).fetchall()
-        ordinary = COMMON_WORDS.union(*(split_words(text) for (text,) in texts if text))
+        ordinary = COMMON_WORDS.union(split_words(own_text))
+        ordinary = ordinary.union(*(split_words(text) for (text,) in texts if text))
         for row in con.execute(PATIENT_VALUES).fetchall():
             patient_id, ssn, licence, passport, address, lat, lon, first, last, maiden = row
             found.add_value("patient ID", patient_id)

@@ -16,7 +16,8 @@ Read this first after any interruption. Do not restart finished work.
 
 ## In progress
 
-- Two auditors: correctness and privacy (read-only). Fix what they find.
+- Both audits are done and their findings are fixed, except two small agents still at work:
+  `pipeline/drugs.py` with a brand table, and `tests/test_reference.py`. Then run all tests once more.
 
 ## Next
 

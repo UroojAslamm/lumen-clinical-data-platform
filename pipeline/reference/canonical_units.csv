@@ -111,8 +111,3 @@ code,name,unit
 89579-7,Troponin I.cardiac [Mass/volume] in Serum or Plasma by High sensitivity method,pg/mL
 9279-1,Respiratory rate,/min
 9843-4,Head Occipital-frontal circumference,cm
-DALY,DALY,a
-QALY,QALY,a
-QOLS,QOLS,{score}
-75443-2,Mental health Outpatient Note,{nominal}
-84215-3,Mental health Telehealth Note,{nominal}

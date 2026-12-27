@@ -14,7 +14,8 @@ data folder            staging (private)          release (pseudonymized)    ans
                        reconciliation             second opinion must agree
 ```
 
-`python run.py --data <folder>` runs every step in order and exits with a non-zero code if a step fails.
+`python run.py --data <folder>` runs every step in order (`pipeline/build.py`). A new release replaces the last one
+only if every check passes. If a step fails, the last release stays and the exit code is 1.
 
 ## Folders
 
@@ -90,7 +91,7 @@ Guard(path, dataset_id, population: set[str]).release(label: str, pids: set[str]
 create_app(release_dir: Path, private_dir: Path) -> FastAPI
 
 # verify
-second_opinion(folder: Path) -> dict                  # {"answer": int, "records": {file: int}}
+second_opinion(folder: Path, question: Question) -> dict   # answer, patients, records per file
 
 # redteam
 sample(source: Path, out: Path, patients: int, seed: int) -> None   # copies all rows of some patients
@@ -115,13 +116,18 @@ lab: {code: "4548-4", op: ">", value: 5.7, when: after_first_drug}
 `lab.op` is one of `> >= < <=`. `lab.when` is `any`, `after_first_drug` or `same_day_or_after_first_drug`.
 At least one of `diagnosis`, `drug` and `lab` is required. Unknown fields are refused. All values are bound parameters.
 
+`python run.py query <file>` runs any such file on the last release, through the same guard as the API.
+
+Small changes to `queries/research_question.yaml` (age, limit, `>` or `>=`, same day) are repeated by the
+independent check. It refuses questions that it cannot repeat.
+
 ## Disclosure guard
 
 Every number that leaves the system passes through `Guard.release`: API answers, the waterfall and the stability report.
 It refuses when any of these is true:
 
 1. the count is under 10, including 0;
-2. the rest of the population is 1 to 9 people;
+2. the rest of the population is 1 to 9 people, because subtracting from the total would reveal them;
 3. either set difference with an earlier answered cohort is 1 to 9 people.
 
 The run releases the research answer first, then the waterfall, then the stability variants, so the guard can only

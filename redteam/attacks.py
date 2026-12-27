@@ -26,6 +26,7 @@ from pipeline.load import REQUIRED_COLUMNS, load_folder
 QUESTION = load_spec(Path(__file__).parent.parent / "queries" / "research_question.yaml")
 
 GOT_THROUGH = "accepted"
+NOT_RUN = "not run"  # the sample has no suitable row or group, for example in a tiny folder
 # What cleaning did to a row, strongest first. A row can have several entries in the quarantine log.
 OUTCOMES = {
     "rejected": "blocked",
@@ -132,7 +133,7 @@ ATTACKS: list[RowAttack | QueryAttack] = [
         "hba1c_other_unit",
         "HbA1c in another unit",
         "A lab reports HbA1c in mmol/mol instead of percent.",
-        "HbA1c result with UNITS changed to mmol/mol",
+        "HbA1c result with UNITS changed to mmol/mol (the number is now read as mmol/mol)",
         column="UNITS",
         value="'mmol/mol'",
     ),
@@ -280,7 +281,10 @@ def run_attack(name: str, sample: Path) -> AttackResult:
     with _lock:
         # The time of the last change makes a new pipeline run replace the cached sample.
         platform = _load(sample, (sample / "observations.csv").stat().st_mtime_ns)
-        outcome, rule, reason = run(attack, platform)
+        try:
+            outcome, rule, reason = run(attack, platform)
+        except LookupError as error:
+            outcome, rule, reason = NOT_RUN, "", str(error)
     return AttackResult(attack.name, attack.title, attack.input, outcome, rule, reason)
 
 
@@ -340,7 +344,7 @@ def _choose_row(attack: RowAttack, platform: Platform) -> tuple[int, int, str]:
         [attack.file, sorted(getattr(platform, attack.victims))],
     ).fetchall()
     if not found:
-        raise LookupError(f"The sample has no row to copy for {attack.name}.")
+        raise LookupError("The sample has no suitable row to copy.")
     return found[0]
 
 
@@ -406,7 +410,7 @@ def _run_query_attack(attack: QueryAttack, platform: Platform) -> tuple[str, str
             return "refused", first["type"], first["msg"]
     *earlier, last = answers
     if not all(isinstance(answer, Answered) for answer in earlier):
-        raise LookupError(f"The first query of {attack.name} was refused, so it proves nothing.")
+        raise LookupError("The first query was already refused, so the second proves nothing.")
     if isinstance(last, Refused):
         return "refused", last.rule, last.message
     return GOT_THROUGH, "", "The query was answered."

@@ -18,10 +18,6 @@ RESEARCH_QUESTION = QUERIES / "research_question.yaml"
 AGE_BY_YEAR = "Age from the year of birth only"
 
 
-def research_cohort(con: duckdb.DuckDBPyConnection) -> set[str]:
-    return cohort(con, load_spec(RESEARCH_QUESTION))
-
-
 def release_answers(
     release: duckdb.DuckDBPyConnection, staging: duckdb.DuckDBPyConnection, guard: Guard, key: bytes
 ) -> dict:

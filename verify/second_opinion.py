@@ -9,18 +9,24 @@ neither one misread the question. Each CSV file is streamed row by row.
 
 import argparse
 import csv
+import operator
 import re
 from collections import Counter
 from collections.abc import Iterable, Iterator
+from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-TYPE_2_DIABETES = "44054006"  # SNOMED
 HBA1C = "4548-4"  # LOINC
-DRUG = "metformin"
-ADULT_AGE = 18
-THRESHOLD_PERCENT = Decimal("5.7")
+# "Any metformin row" includes rows that give only a brand name.
+METFORMIN_NAMES = re.compile(
+    "metformin|glucophage|fortamet|glumetza|riomet|janumet|jentadueto|invokamet|synjardy|xigduo"
+    "|kombiglyze|kazano|actoplus|avandamet|prandimet|glucovance|metaglip|segluromet|trijardy"
+    "|qternmet",
+    re.IGNORECASE,
+)
+COMPARE = {">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le}
 # Master equation from mmol/mol to percent.
 MMOL_SLOPE = Decimal("0.09148")
 MMOL_INTERCEPT = Decimal("2.152")
@@ -31,6 +37,17 @@ NUMBER_SHAPE = re.compile(r"[+-]?[0-9]*[.]?[0-9]+([eE][+-]?[0-9]+)?")
 SIX_DECIMALS = Decimal("0.000001")
 # No living person has an HbA1c outside this range. Such a value is in another unit.
 POSSIBLE_PERCENT = (Decimal("0.1"), Decimal(25))
+
+
+@dataclass(frozen=True)
+class Question:
+    """The official question. Small variations can be checked by changing a field."""
+
+    diagnosis: str = "44054006"  # SNOMED, type 2 diabetes
+    min_age: int = 18
+    op: str = ">"
+    percent: Decimal = Decimal("5.7")
+    same_day_counts: bool = False
 
 
 def parse_day(text: str) -> date | None:
@@ -112,9 +129,9 @@ def _check_day(text: str, birth: date | None, today: date) -> tuple[date | None,
     return day, ""
 
 
-def _run(folder: Path, today: date | None = None) -> tuple[dict, Counter[str]]:
+def _run(folder: Path, question: Question) -> tuple[dict, Counter[str]]:
     """Return the public result, and how many rows each rule removed (first rule failed)."""
-    today = today or date.today()
+    today = date.today()
     folder = Path(folder)
     records: dict[str, int] = {}
     skips: Counter[str] = Counter()
@@ -134,7 +151,7 @@ def _run(folder: Path, today: date | None = None) -> tuple[dict, Counter[str]]:
     columns = ("START", "PATIENT", "CODE")
     for start, patient, code in _rows(folder / "conditions.csv", columns, records, skips):
         patient = patient.strip()
-        if code.strip() != TYPE_2_DIABETES or patient not in births:
+        if code.strip() != question.diagnosis or patient not in births:
             continue
         # A diagnosis counts from any date, before or after metformin, but the date must be real.
         day, reason = _check_day(start, births[patient], today)
@@ -146,7 +163,7 @@ def _run(folder: Path, today: date | None = None) -> tuple[dict, Counter[str]]:
     first_metformin: dict[str, date] = {}
     columns = ("START", "PATIENT", "CODE", "DESCRIPTION")
     for start, patient, code, drug in _rows(folder / "medications.csv", columns, records, skips):
-        if DRUG not in drug.lower():
+        if not METFORMIN_NAMES.search(drug):
             continue
         if not code.strip():
             skips["metformin: blank code"] += 1
@@ -165,7 +182,7 @@ def _run(folder: Path, today: date | None = None) -> tuple[dict, Counter[str]]:
     candidates = {
         patient: started
         for patient, started in first_metformin.items()
-        if patient in diabetic and completed_years(births[patient], started) >= ADULT_AGE
+        if patient in diabetic and completed_years(births[patient], started) >= question.min_age
     }
 
     matching: set[str] = set()
@@ -188,15 +205,17 @@ def _run(folder: Path, today: date | None = None) -> tuple[dict, Counter[str]]:
             skips[f"HbA1c: {reason}"] += 1
             continue
         started = candidates.get(patient)
-        if started is not None and day > started and percent > THRESHOLD_PERCENT:
+        if started is None or not COMPARE[question.op](percent, question.percent):
+            continue
+        if day > started or (question.same_day_counts and day == started):
             matching.add(patient)
 
     return {"answer": len(matching), "patients": matching, "records": records}, skips
 
 
-def second_opinion(folder: Path) -> dict:
+def second_opinion(folder: Path, question: Question = Question()) -> dict:  # noqa: B008
     """Return the answer, the matching raw patient IDs (internal use only) and record counts."""
-    result, _ = _run(folder)
+    result, _ = _run(folder, question)
     return result
 
 

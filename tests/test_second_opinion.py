@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import pytest
 
-from verify.second_opinion import _run, completed_years, main, parse_day, second_opinion
+from verify.second_opinion import Question, _run, completed_years, main, parse_day, second_opinion
 
 HEADERS = {
     "patients": "Id,BIRTHDATE,DEATHDATE",
@@ -185,7 +185,7 @@ def test_unknown_patient_is_skipped(folder):
         medications=[drug(patient="ghost")],
         observations=[hba1c(patient="ghost")],
     )
-    result, skips = _run(data)
+    result, skips = _run(data, Question())
     assert result["answer"] == 0
     assert skips["metformin: patient not in patients.csv"] == 1
     assert skips["HbA1c: patient not in patients.csv"] == 1
@@ -207,20 +207,20 @@ def test_duplicate_rows_count_the_patient_once(folder):
 def test_metformin_dated_before_birth_is_not_the_first_date(folder):
     # Taking 1950 as the first date would give a negative age and lose the patient.
     data = folder(medications=[drug("1950-01-01"), drug("2010-01-01")])
-    result, skips = _run(data)
+    result, skips = _run(data, Question())
     assert result["answer"] == 1
     assert skips["metformin: date before birth"] == 1
 
 
 def test_future_dates_are_skipped(folder):
     tomorrow = (date.today() + timedelta(days=1)).isoformat()
-    result, skips = _run(folder(observations=[hba1c(tomorrow)]))
+    result, skips = _run(folder(observations=[hba1c(tomorrow)]), Question())
     assert result["answer"] == 0
     assert skips["HbA1c: date after today"] == 1
 
 
 def test_wrong_width_rows_are_skipped_but_counted(folder):
-    result, skips = _run(folder(observations=[[*hba1c(), "extra"], hba1c()[:-1]]))
+    result, skips = _run(folder(observations=[[*hba1c(), "extra"], hba1c()[:-1]]), Question())
     assert result["answer"] == 0
     assert result["records"]["observations.csv"] == 2
     assert skips["observations.csv: wrong number of columns"] == 2
