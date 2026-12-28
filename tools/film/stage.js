@@ -238,7 +238,7 @@ function writeTitles({ report, attacks }) {
 
   // Hide.
   title(C.hide, C.swap1 - 0.4, [["huge", "Names"], ["huge", "disappear."]], { enter: "slam", exit: "burst", enterBeats: 1.2, x: -14 });
-  [["swap1", "Name and address", "removed"], ["swap2", "Patient ID", "secret code"], ["swap3", "Real dates", "shifted in time"]].forEach(([cue, before, after], i) => {
+  [["swap1", "Name and address", "removed"], ["swap2", "Patient ID", "keyed pseudonym"], ["swap3", "Real dates", "shifted in time"]].forEach(([cue, before, after], i) => {
     title(C[cue] - 0.6, C.vanish + 1.6, [["big", (b) => swapped(before, after, part(b, C[cue] + 0.8, C[cue] + 2.6))]], { enter: "rise", exit: "burst", x: -20, y: -20 + i * 20, tilt: 10 });
   });
   title(C.vanish + 1.6, C.ask + 1.4, [["mid", "Only counts ever leave."]], { enter: "spread", exit: "fly" });
@@ -292,9 +292,10 @@ function writeTitles({ report, attacks }) {
 
 // --- Lens: zoom blur, floating light, the heart line ------------------------------------------------
 
-const lens = Object.assign(document.createElement("canvas"), { id: "lens", width: 1280, height: 720 });
+const lens = Object.assign(document.createElement("canvas"), { id: "lens", width: 2560, height: 1440 });
 const pen = lens.getContext("2d");
-const copy = Object.assign(document.createElement("canvas"), { width: 960, height: 540 });
+pen.scale(2, 2);
+const copy = Object.assign(document.createElement("canvas"), { width: 1920, height: 1080 });
 const copyPen = copy.getContext("2d");
 const bubble = document.createElement("canvas");
 
@@ -317,8 +318,9 @@ function drawLens(b, camera) {
   const amount = clamp(speed * 1.1 - 0.12) + blow(b) * 0.28;
   const cx = 640 + camera.shift * 640;
   if (amount > 0.03) {
-    for (let i = 1; i <= 9; i++) {
-      const size = 1 + i * 0.022 * amount;
+    // Many small steps, so the blur is one soft movement and not a row of copies.
+    for (let i = 1; i <= 24; i++) {
+      const size = 1 + i * 0.0083 * amount;
       pen.globalAlpha = Math.min(1, amount * 2) * (1 / (i + 1));
       pen.drawImage(copy, cx - cx * size, 360 - 360 * size, 1280 * size, 720 * size);
     }
@@ -383,11 +385,11 @@ function moveApp(b) {
   if (b >= C.ask && b < C.narrow + 1) {
     const u = smooth(part(b, C.ask + 1, C.narrow));
     visible = part(b, C.ask + 1, C.ask + 2.4) * (1 - part(b, C.click + 2, C.narrow));
-    root.style.setProperty("--rig", rig(mix(150, 5, u), mix(60, -10, u), mix(-700, 160, out(part(b, C.ask + 1, C.ask + 6))) + 900 * into(part(b, C.click + 1.5, C.narrow)), mix(-38, 9, u), mix(16, -4, u), 0.88));
+    root.style.setProperty("--rig", rig(mix(150, 5, u), mix(60, -10, u), mix(-700, 160, out(part(b, C.ask + 1, C.ask + 6))) + 900 * into(part(b, C.click + 1.5, C.narrow)), mix(-38, 9, u), mix(16, -4, u), 1.02));
   } else if (b >= C.vial - 1 && b < C.barrage + 1) {
     const u = smooth(part(b, C.vial - 1, C.barrage));
     visible = part(b, C.vial - 1, C.vial) * (1 - part(b, C.barrage - 0.8, C.barrage));
-    root.style.setProperty("--rig", rig(mix(60, 85, u), 0, mix(-420, 60, out(part(b, C.vial - 1, C.vial + 3))) + 700 * into(part(b, C.barrage - 1.5, C.barrage)), mix(24, 5, u), mix(-9, 2, u), 0.92));
+    root.style.setProperty("--rig", rig(mix(60, 85, u), 0, mix(-420, 60, out(part(b, C.vial - 1, C.vial + 3))) + 700 * into(part(b, C.barrage - 1.5, C.barrage)), mix(24, 5, u), mix(-9, 2, u), 0.98));
   }
   root.style.setProperty("--app", visible);
 }
@@ -475,7 +477,7 @@ window.film = {
     root.style.setProperty("--tint", tint(b));
     if (draw) moveApp(b);
     window.__step(milliseconds);
-    if (draw) copyPen.drawImage($("#scene"), 0, 0, 960, 540); // now, because the browser empties the canvas later
+    if (draw) copyPen.drawImage($("#scene"), 0, 0, 1920, 1080); // now, because the browser empties the canvas later
     await yieldToPage();
     if (!draw) return;
     drawLens(b, window.__cam);

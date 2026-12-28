@@ -83,7 +83,15 @@ PATCHES = {
             "      world.add(group);\n      window.__groups = (window.__groups ?? 0) + 1;\n",
         ),
     ],
+    # The scene is drawn as sharp as the picture, and the page leaves the rings to the film.
+    "scene/quality.js": [("{ pixelRatio: 1.25, pearls: 1 }", "{ pixelRatio: 4, pearls: 1 }")],
     "js/main.js": [
+        ("animated: () => !reducedMotion &&", "animated: () => !window.film && !reducedMotion &&"),
+        (
+            "setCohorts: (steps) => scene.setCohorts(steps),",
+            "setCohorts: (steps) => window.film || scene.setCohorts(steps),",
+        ),
+        ("onAsked: () => goTo(", "onAsked: () => window.film || goTo("),
         ("{ reducedMotion })", "{ reducedMotion, adaptive: false })"),
         ("const scene = sceneWhenReady();", "const scene = (window.__scene = sceneWhenReady());"),
     ],
@@ -151,7 +159,7 @@ def film(job: tuple) -> list[str]:
             )
             done = frame + 1
             page.screenshot(
-                path=f"{out}/{frame:05d}.jpg", type="jpeg", quality=93, animations="allow"
+                path=f"{out}/{frame:05d}.jpg", type="jpeg", quality=96, animations="allow"
             )
         browser.close()
     return problems
@@ -162,8 +170,8 @@ def main() -> None:
     parser.add_argument("out", type=Path)
     parser.add_argument("--url", default="http://127.0.0.1:8000/")
     parser.add_argument("--run-log", type=Path, required=True, help="saved output of run.py")
-    parser.add_argument("--fps", type=int, default=30)
-    parser.add_argument("--scale", type=float, default=1.5, help="1.5 gives 1920x1080")
+    parser.add_argument("--fps", type=int, default=60)
+    parser.add_argument("--scale", type=float, default=2, help="2 gives 2560x1440")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--beats", type=float, nargs="+", help="only the frames at these beats")
     parser.add_argument("--span", type=float, nargs=2, help="only the frames between two beats")
