@@ -97,6 +97,7 @@ async function runBarrage(client, vials, onOutcome) {
   }
   verdict.setAttribute("aria-live", "off"); // only the last sentence is read out
   verdict.dataset.state = "asking";
+  verdict.dataset.barrage = "";
   verdict.replaceChildren(element("p", { class: "asking" }, "Here they come"));
 
   const list = [...vials];
@@ -123,9 +124,30 @@ async function runBarrage(client, vials, onOutcome) {
   }
   await pause(900);
   verdict.setAttribute("aria-live", "polite");
+  delete verdict.dataset.barrage;
   showFinish();
   shock(1.4);
   setBusy(false);
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+
+/** One arc for each attack, in the colour of its result, around the number that was caught. */
+function resultRing(outcomes, caught) {
+  const ring = document.createElementNS(SVG, "svg");
+  ring.setAttribute("viewBox", "0 0 200 200");
+  ring.setAttribute("class", "ring");
+  ring.setAttribute("aria-hidden", "true");
+  ring.append(...outcomes.map((outcome, i) => {
+    const arc = document.createElementNS(SVG, "circle");
+    const place = { cx: 100, cy: 100, r: 90, pathLength: outcomes.length, "stroke-dashoffset": -i };
+    for (const [name, value] of Object.entries(place)) arc.setAttribute(name, value);
+    arc.setAttribute("stroke-dasharray", `0.78 ${outcomes.length - 0.78}`);
+    arc.dataset.outcome = outcome;
+    arc.style.animationDelay = `${i * 45}ms`;
+    return arc;
+  }));
+  return element("div", { class: "orb", "aria-hidden": "true" }, ring, element("b", {}, formatNumber(caught)), element("span", {}, "caught"));
 }
 
 function showFinish() {
@@ -139,8 +161,9 @@ function showFinish() {
   const tally = HANDLED.map((outcome) => [outcome, count((other) => other === outcome)]).filter(([, rows]) => rows);
   verdict.dataset.state = through || missed ? "accepted" : "won";
   verdict.replaceChildren(
+    resultRing(outcomes, count(handled)),
     element("p", { class: "finish" }, headline),
-    element("p", {}, `${formatNumber(outcomes.length)} attacks. ${formatNumber(count(handled))} caught. `),
+    element("p", { class: "why" }, `${formatNumber(outcomes.length)} attacks. ${formatNumber(count(handled))} caught. `),
     element("ul", { class: "tally" }, ...tally.map(([outcome, rows]) =>
       element("li", { "data-outcome": outcome }, element("b", {}, formatNumber(rows)), ` ${outcome} `))));
 }
@@ -172,10 +195,10 @@ async function runAttack(client, attack, vial, total, onOutcome) {
 function showVerdict(result, title) {
   const { input, outcome, rule } = result;
   verdict.replaceChildren(
-    element("p", { class: "input" }, element("b", {}, "You sent: "), input || title),
+    byId("specimen").content.cloneNode(true),
+    element("p", { class: "input" }, element("b", {}, "You sent "), input || title),
     element("p", { class: "outcome" }, HEADLINES[outcome] ?? outcome),
-    element("p", { class: "rule" }, rule && ruleName(rule)),
-    element("p", {}, attackReason(result)));
+    element("p", { class: "why" }, element("b", {}, rule ? `${ruleName(rule)}. ` : ""), attackReason(result)));
 }
 
 /* For mouse and pen. A finger scrolls the page instead, and a tap is a click. */

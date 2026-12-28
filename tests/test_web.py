@@ -71,6 +71,7 @@ def test_no_result_is_written_into_the_page_or_its_modules():
         for path in [PAGE, *(WEB / "js").glob("*.js")]
         if path.name != "frost.js"  # it holds sizes and times, and knows no data
     )
+    source = re.sub(r"<svg.*?</svg>", "", source, flags=re.DOTALL)  # coordinates of a drawing
     numbers = {int(text.replace(",", "")) for text in re.findall(r"\b\d[\d,]*\b", source)}
     assert not {count for count in counts if count >= 10} & numbers
 

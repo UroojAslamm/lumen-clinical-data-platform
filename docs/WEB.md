@@ -66,6 +66,7 @@ to `docs/app/`. Run it again after every change in `web/`; a test compares the t
   one is pseudonymization, and the page says so.
 - The page always says whether it is the live application or a recorded copy.
 - The answer keeps one place and one size. Scrolling shows it finished; only asking plays the way to it.
+- An attack ends in a glass bubble: held, dissolved, healed or frozen, depending on its result.
 - One message per screen, in words that a first-time visitor understands. Details open on demand.
 - Every number comes from the client. The page holds no result, and a refused answer never contains a number.
 - Pearls are illustrative and never stand for a patient. The page says so.

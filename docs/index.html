@@ -176,6 +176,21 @@
             <p class="small or">Or pick a single vial&nbsp;below.</p>
           </div>
           <div class="mouth" id="mouth" aria-hidden="true"><span>Drop it here</span></div>
+          <template id="specimen">
+            <svg class="bubble" viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <radialGradient id="glass" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#eef6f2" stop-opacity=".75"/><stop offset="1" stop-color="#a9cfc6" stop-opacity=".8"/></radialGradient>
+                <radialGradient id="germ" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffd9cd"/><stop offset=".45" stop-color="#ee8069"/><stop offset="1" stop-color="#b8432d"/></radialGradient>
+                <radialGradient id="healed" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cfe6da"/><stop offset="1" stop-color="#5fa694"/></radialGradient>
+              </defs>
+              <circle class="glass" cx="100" cy="100" r="88" fill="url(#glass)"/>
+              <ellipse class="gloss" cx="70" cy="46" rx="30" ry="13"/>
+              <g class="germ"><path d="M127.9 102.8L142.8 104.3M123.9 114.6L140.1 124.5M115.2 123.5L123.3 136.1M103.5 127.8L105.8 146.6M91.1 126.5L86.3 140.8M80.4 120.0L67.2 133.6M73.7 109.6L59.6 114.7M72.1 97.2L53.2 95.3M76.1 85.4L63.3 77.6M84.8 76.5L74.5 60.5M96.5 72.2L94.7 57.3M108.9 73.5L115.0 55.5M119.6 80.0L130.0 69.2M126.3 90.4L144.2 83.9"/><g class="knobs"><circle cx="142.8" cy="104.3" r="3.6"/><circle cx="140.1" cy="124.5" r="4.4"/><circle cx="123.3" cy="136.1" r="3.6"/><circle cx="105.8" cy="146.6" r="4.4"/><circle cx="86.3" cy="140.8" r="3.6"/><circle cx="67.2" cy="133.6" r="4.4"/><circle cx="59.6" cy="114.7" r="3.6"/><circle cx="53.2" cy="95.3" r="4.4"/><circle cx="63.3" cy="77.6" r="3.6"/><circle cx="74.5" cy="60.5" r="4.4"/><circle cx="94.7" cy="57.3" r="3.6"/><circle cx="115.0" cy="55.5" r="4.4"/><circle cx="130.0" cy="69.2" r="3.6"/><circle cx="144.2" cy="83.9" r="4.4"/></g><circle class="body" cx="100" cy="100" r="31"/><g class="spots"><circle cx="90" cy="108" r="4"/><circle cx="110" cy="94" r="5"/><circle cx="108" cy="114" r="3"/></g></g>
+              <g class="antibodies"><g style="rotate: 20deg"><path d="M100 27v15M100 42l-8 11M100 42l8 11"/></g><g style="rotate: 80deg"><path d="M100 27v15M100 42l-8 11M100 42l8 11"/></g><g style="rotate: 140deg"><path d="M100 27v15M100 42l-8 11M100 42l8 11"/></g><g style="rotate: 200deg"><path d="M100 27v15M100 42l-8 11M100 42l8 11"/></g><g style="rotate: 260deg"><path d="M100 27v15M100 42l-8 11M100 42l8 11"/></g><g style="rotate: 320deg"><path d="M100 27v15M100 42l-8 11M100 42l8 11"/></g></g>
+              <path class="rime" d="M186.0 100.0L152.0 100.0M183.8 119.1L164.3 114.7M177.5 137.3L152.3 125.2M167.2 153.6L154.7 143.6M153.6 167.2L132.4 140.7M137.3 177.5L128.6 159.5M119.1 183.8L112.9 156.5M100.0 186.0L100.0 170.0M80.9 183.8L88.4 150.7M62.7 177.5L71.4 159.5M46.4 167.2L63.8 145.3M32.8 153.6L45.3 143.6M22.5 137.3L53.1 122.6M16.2 119.1L35.7 114.7M14.0 100.0L42.0 100.0M16.2 80.9L31.8 84.4M22.5 62.7L53.1 77.4M32.8 46.4L48.4 58.8M46.4 32.8L63.8 54.7M62.7 22.5L69.6 36.9M80.9 16.2L88.4 49.3M100.0 14.0L100.0 34.0M119.1 16.2L112.9 43.5M137.3 22.5L130.4 36.9M153.6 32.8L132.4 59.3M167.2 46.4L151.6 58.8M177.5 62.7L152.3 74.8M183.8 80.9L168.2 84.4"/>
+              <circle class="seal" cx="100" cy="100" r="92" pathLength="1"/>
+            </svg>
+          </template>
           <div class="verdict" id="verdict" role="status" aria-live="polite" aria-atomic="true"></div>
           <div class="shelf">
             <ul class="rack" id="rack" aria-label="Attacks"></ul>
