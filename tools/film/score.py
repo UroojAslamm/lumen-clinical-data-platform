@@ -298,20 +298,6 @@ def tick(frequency=3200.0, length=0.03) -> np.ndarray:
     return (np.sin(2 * np.pi * frequency * t) * 0.6 + noise * 0.4) * np.exp(-t * 180) * 0.6
 
 
-def code(beats: float) -> np.ndarray:
-    """A name turning into signs: fast digital chatter."""
-    n = int(beats * BEAT * RATE)
-    sound = np.zeros((n, 2))
-    step = int(0.032 * RATE)
-    for start in range(0, n - step, step):
-        t = np.arange(step) / RATE
-        blip = np.sign(np.sin(2 * np.pi * rng.choice([660, 990, 1320, 1760, 2640]) * t))
-        side = rng.random()
-        level = rng.random() * (1 - start / n) * np.hanning(step)
-        sound[start : start + step] += (blip * level)[:, None] * [1 - side, side]
-    return filtered(sound, "low", 5200) * 0.22
-
-
 def stamp(note: int) -> np.ndarray:
     """A verdict: a dull stamp on the table with a short tone."""
     t = seconds(0.35)
@@ -388,9 +374,9 @@ def compose() -> None:
     # The hook: a heart, a number that counts up, two promises.
     for beat in np.arange(q["heart"], q["drop"] - 1.5, 2):
         put("effects", beat, heartbeat(), 0.85, wet=0.12)
-    put("music", 2, pad([38, 45, 50], 16, 500, 3, 2), 0.5, wet=0.3)
-    put("music", 8, choir([62, 65, 69], 9), 0.32, wet=0.6)
-    counted = 4.5 * (-np.log2(1 - np.linspace(0, 0.985, 46)) / 10)
+    put("music", 2, pad([38, 45, 50], 18, 500, 3, 2), 0.5, wet=0.3)
+    put("music", 8, choir([62, 65, 69], 11), 0.32, wet=0.6)
+    counted = 2.5 * (-np.log2(1 - np.linspace(0, 0.985, 46)) / 10)
     for i, at in enumerate(counted):
         put("effects", q["records"] + at, tick(2400 + 40 * i), 0.4, 0.5 * np.sin(i), 0.15)
     for cue, notes in (("question", [50, 65, 69]), ("answer", [46, 65, 70])):
@@ -399,7 +385,7 @@ def compose() -> None:
             put("music", q[cue], piano(note + 12, 4), 0.55, wet=0.5)
     for i, note in enumerate([77, 76, 72, 69]):
         put("music", q["secrets"] + i * 1.25, piano(note, 3), 0.5, 0.2 * (-1) ** i, 0.6)
-    put("music", q["secrets"], pad([43, 50, 58, 62], 7, 900, 1.5, 0.1), 0.45, wet=0.3)
+    put("music", q["secrets"], pad([43, 50, 58, 62], 7.5, 900, 1.5, 0.1), 0.45, wet=0.3)
     put("effects", q["drop"] - 6, riser(5.7, 38), 0.6, wet=0.12)
 
     # The drop and the title.
@@ -438,8 +424,8 @@ def compose() -> None:
         for at in (0, 1.5, 3):
             put("drums", q["hide"] + 4 * i + at, taiko(), 0.42, wet=0.4)
     for i, cue in enumerate(("swap1", "swap2", "swap3")):
-        put("effects", q[cue] + 0.6, code(2), 0.55, -0.4, 0.2)
-        put("effects", q[cue] + 2.5, bell(81 + 3 * i, 2.5), 0.5, -0.4, 0.5)
+        put("effects", q[cue] + 0.8, wind(0.4, 900, 5200, 0.8, swing=0.7), 0.5, wet=0.2)
+        put("effects", q[cue] + 1.9, bell(81 + 3 * i, 2.5), 0.5, -0.4, 0.5)
     put("effects", q["vanish"], shimmer(4.5, [84, 88, 91, 96], 24), 0.6, wet=0.6)
 
     # Ask: quiet, so that the question can be read.

@@ -34,6 +34,6 @@ The first command gives 382. The second runs 17 attacks, and none gets through.
 
 ## The video
 
-`docs/lumen-demo.mp4` is a trailer of 1 minute 51 with music, sound effects and captions. Play it with the sound on. The
+`docs/lumen-demo.mp4` is a trailer of two minutes with music, sound effects and captions. Play it with the sound on. The
 web app, the numbers, the verdicts and the terminal output are real. The camera, the titles and the colours are added.
 It was drawn frame by frame, so its smoothness says nothing about speed, and the waiting time of the run is cut.

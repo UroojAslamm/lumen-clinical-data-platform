@@ -78,6 +78,10 @@ PATCHES = {
             "  const shared = createSharedUniforms();",
             "  const shared = (window.__shared = createSharedUniforms());",
         ),
+        (
+            "      world.add(group);\n",
+            "      world.add(group);\n      window.__groups = (window.__groups ?? 0) + 1;\n",
+        ),
     ],
     "js/main.js": [
         ("{ reducedMotion })", "{ reducedMotion, adaptive: false })"),
@@ -111,7 +115,12 @@ def open_film(page: Page, url: str, run_log: list[str]) -> None:
         "**/stage.js", lambda r: r.fulfill(path=HERE / "stage.js", content_type="text/javascript")
     )
     page.goto(url)
-    page.wait_for_selector("html[data-report=ready]:not(.waiting)", timeout=120_000)
+    # The app prepares its scene between frames, so the clock must tick, without moving on.
+    page.evaluate(
+        "async () => { const waiting = () => document.documentElement.matches('.waiting');"
+        " while (window.__groups !== 3 || waiting())"
+        " { __step(0); await new Promise((next) => setTimeout(next, 20)); } }"
+    )
     page.add_style_tag(path=HERE / "stage.css")
     page.evaluate("import('/stage.js').then((stage) => stage.prepare())")
 

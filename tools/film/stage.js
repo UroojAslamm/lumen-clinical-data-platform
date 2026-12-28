@@ -124,7 +124,7 @@ function cameraAt(b) {
 const ENTRANCES = {
   slam: (t) => ({ z: mix(900, 0, out(t)), blur: mix(22, 0, out(t)), alpha: clamp(t * 6) }),
   rise: (t, i, n) => { const u = out(clamp(t * 1.7 - (i / n) * 0.7)); return { y: mix(90, 0, u), rx: mix(-95, 0, u), alpha: clamp(u * 1.5) }; },
-  arrive: (t, i, n) => { const u = out(clamp(t * 1.8 - Math.abs(i / n - 0.5) * 1.2)); return { z: mix(-2600, 0, u), blur: mix(10, 0, u), alpha: u, rz: mix((random(i) - 0.5) * 70, 0, u) }; },
+  arrive: (t, i, n) => { const u = out(clamp(t * 1.8 - Math.abs(i / n - 0.5) * 1.2)); return { scale: mix(0.3, 1, u), blur: mix(10, 0, u), alpha: u, rz: mix((random(i) - 0.5) * 70, 0, u) }; },
   gather: (t, i) => { const u = out(clamp(t * 1.5 - random(i) * 0.5)); return { x: mix((random(i + 5) - 0.5) * 1500, 0, u), y: mix((random(i + 9) - 0.5) * 900, 0, u), z: mix(700, 0, u), blur: mix(14, 0, u), alpha: u, rz: mix((random(i + 3) - 0.5) * 240, 0, u) }; },
   spread: (t, i, n) => ({ x: mix((i - n / 2) * 34, 0, out(t)), blur: mix(12, 0, out(t)), alpha: smooth(clamp(t * 1.6)) }),
   pop: (t) => ({ scale: t <= 0 ? 0 : back(t), alpha: clamp(t * 5) }),
@@ -133,7 +133,7 @@ const EXITS = {
   fly: (t) => ({ z: mix(0, 1040, into(t)), blur: mix(0, 16, t), alpha: 1 - into(t) }),
   fade: (t) => ({ alpha: 1 - t, blur: 8 * t }),
   burst: (t, i) => ({ x: (random(i) - 0.5) * 1700 * into(t), y: (random(i + 4) - 0.5) * 1100 * into(t), z: 900 * into(t), rz: (random(i + 2) - 0.5) * 300 * into(t), alpha: 1 - t, blur: 10 * t }),
-  sink: (t) => ({ z: -1500 * into(t), alpha: 1 - t, blur: 6 * t }),
+  sink: (t) => ({ shrink: 1 - 0.55 * into(t), alpha: 1 - t, blur: 6 * t }),
   cut: (t) => ({ alpha: t > 0 ? 0 : 1 }),
 };
 
@@ -189,24 +189,19 @@ function drawShot(shot, b) {
     brightest = Math.max(brightest, alpha);
     char.style.opacity = alpha;
     char.style.filter = sum("blur") > 0.3 ? `blur(${sum("blur").toFixed(1)}px)` : "none";
-    char.style.transform = `translate3d(${sum("x").toFixed(1)}px, ${sum("y").toFixed(1)}px, ${sum("z").toFixed(1)}px) rotateX(${sum("rx").toFixed(1)}deg) rotateZ(${sum("rz").toFixed(1)}deg) scale(${a.scale ?? 1})`;
+    char.style.transform = `translate3d(${sum("x").toFixed(1)}px, ${sum("y").toFixed(1)}px, ${sum("z").toFixed(1)}px) rotateX(${sum("rx").toFixed(1)}deg) rotateZ(${sum("rz").toFixed(1)}deg) scale(${(a.scale ?? 1) * (z.shrink ?? 1)})`;
   });
   const glow = node.querySelector(".glow");
   if (glow) glow.style.opacity = (shot.glowStrength ?? 1) * brightest;
 }
 
-/** Text that turns into other text through random signs. */
-function scramble(before, after, t, seed) {
-  const signs = "0123456789abcdef";
-  const length = Math.round(mix(before.length, after.length, clamp(t * 1.4)));
-  let text = "";
-  for (let i = 0; i < length; i++) {
-    const order = random(seed + i);
-    if (t < 0.45 * order) text += before[i] ?? " ";
-    else if (t > 0.5 + 0.5 * order) text += after[i] ?? "";
-    else text += signs[Math.floor(random(seed + i * 7 + Math.floor(t * 28)) * 16)];
-  }
-  return text.replace(/ /g, "&nbsp;");
+/** A line crosses the old words out, then the new words take their place. t from 0 to 1. */
+function swapped(before, after, t) {
+  const strike = smooth(part(t, 0, 0.35));
+  const gone = smooth(part(t, 0.45, 0.65));
+  const here = out(part(t, 0.55, 1));
+  return `<span class="swap"><span style="opacity:${1 - gone};filter:blur(${gone * 6}px)">${before}<i style="scale:${strike} 1"></i></span>`
+    + `<span class="teal" style="opacity:${here};translate:0 ${(1 - here) * 40}px">${after}</span></span>`;
 }
 
 function writeTitles({ report, attacks }) {
@@ -217,7 +212,7 @@ function writeTitles({ report, attacks }) {
   const count = report.answer.count;
 
   // The hook.
-  title(C.records, C.question, [["huge figure", (b) => number(total * out(part(b, C.records, C.records + 4.5)))], ["mid", "medical records"]], { enter: "spread", exit: "sink", glow: false });
+  title(C.records, C.question, [["huge figure", (b) => number(total * out(part(b, C.records, C.records + 2.5)))], ["mid", "medical records"]], { enter: "spread", enterBeats: 0.8, exit: "sink", exitBeats: 0.6, glow: false });
   title(C.question, C.answer, [["huge", "One question."]], { enter: "slam", exit: "sink", exitBeats: 0.6, enterBeats: 1.2, glow: false });
   title(C.answer, C.secrets, [["huge", "One answer."]], { enter: "slam", exit: "sink", exitBeats: 0.6, enterBeats: 1.2, glow: false });
   title(C.secrets, C.drop, [["big", "And two numbers"]], { enter: "rise", exit: "burst", exitBeats: 1.2, y: -8, glow: false });
@@ -231,7 +226,7 @@ function writeTitles({ report, attacks }) {
   const places = [[-24, -12], [22, 12], [-22, 14], [0, -4]];
   report.files.forEach(({ file, read }, i) => {
     const at = C[`stream${i + 1}`];
-    title(at, at + (i === 3 ? 3.2 : 3.4), [["huge figure", number(read)], ["mid", names[file]]], { enter: "arrive", exit: "fly", enterBeats: 1.4, exitBeats: 1.3, x: places[i][0], y: places[i][1], tilt: -places[i][0] * 0.5 });
+    title(at, at + 4.9, [["huge figure", number(read)], ["mid", names[file]]], { enter: "arrive", exit: "fly", enterBeats: 0.9, exitBeats: 0.8, x: places[i][0], y: places[i][1], tilt: -places[i][0] * 0.5 });
   });
 
   // Clean.
@@ -244,7 +239,7 @@ function writeTitles({ report, attacks }) {
   // Hide.
   title(C.hide, C.swap1 - 0.4, [["huge", "Names"], ["huge", "disappear."]], { enter: "slam", exit: "burst", enterBeats: 1.2, x: -14 });
   [["swap1", "Name and address", "removed"], ["swap2", "Patient ID", "secret code"], ["swap3", "Real dates", "shifted in time"]].forEach(([cue, before, after], i) => {
-    title(C[cue] - 0.6, C.vanish + 1.6, [["big", (b) => `<span class="${b > C[cue] + 1.7 ? "teal" : ""}">${scramble(before, after, part(b, C[cue] + 0.6, C[cue] + 2.6), i * 40)}</span>`]], { enter: "rise", exit: "burst", x: -20, y: -20 + i * 20, tilt: 10 });
+    title(C[cue] - 0.6, C.vanish + 1.6, [["big", (b) => swapped(before, after, part(b, C[cue] + 0.8, C[cue] + 2.6))]], { enter: "rise", exit: "burst", x: -20, y: -20 + i * 20, tilt: 10 });
   });
   title(C.vanish + 1.6, C.ask + 1.4, [["mid", "Only counts ever leave."]], { enter: "spread", exit: "fly" });
 
@@ -257,7 +252,8 @@ function writeTitles({ report, attacks }) {
   });
   title(C.hush + 0.6, C.reveal, [["mid", "and later, HbA1c above 5.7%"]], { enter: "spread", exit: "cut", exitBeats: 0.01, enterBeats: 1.6 });
   title(C.reveal, C.attack, [["giant figure", number(count)]], { enter: "slam", exit: "fly", enterBeats: 1.6, exitBeats: 1.2, y: -4, grow: 0.008, glowStrength: 0.9 });
-  title(C.reveal + 1.5, C.trust, [["mid", "patients. One answer."]], { enter: "rise", exit: "fade", y: 25, exitBeats: 0.6 });
+  title(C.reveal + 1, C.trust, [["mid", "patients"]], { enter: "rise", exit: "fade", y: 20, exitBeats: 0.6, grow: 0 });
+  title(C.reveal + 3, C.trust, [["mid teal", "One answer."]], { enter: "rise", exit: "fade", y: 32, exitBeats: 0.6, grow: 0 });
   [["trust", "Raw files"], ["trust2", "Clean data"], ["trust3", "Shifted dates"]].forEach(([cue, text], i) => {
     title(C[cue], C.attack, [["mid", `${text} <span class="teal">${number(count)}</span>`]], { card: true, enter: "pop", exit: "fade", enterBeats: 0.8, x: [-29, -1, 29][i], y: 21, grow: 0 });
   });

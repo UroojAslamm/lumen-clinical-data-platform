@@ -26,6 +26,7 @@ html.film #thaw { visibility: hidden; }
 .shot .char { display: inline-block; white-space: pre; will-change: transform; }
 .glow {
   position: absolute; z-index: -1; inset: -35% -14%;
+  transform: translateZ(-160px) scale(1.15); /* letters that turn must never dip behind it */
   background: radial-gradient(closest-side, rgb(252 250 245 / .94) 30%, rgb(252 250 245 / .62) 62%, rgb(252 250 245 / 0));
 }
 .giant { font: 300 21vw/.9 var(--serif); color: var(--teal); letter-spacing: -.02em; }
@@ -40,6 +41,10 @@ html.film #thaw { visibility: hidden; }
 
 .card { padding: 1.2vw 2.4vw; border-radius: 1.4vw; background: rgb(253 252 248 / .93); box-shadow: 0 0 0 1px #fff, 0 2vw 5vw rgb(15 75 72 / .24); }
 .stamp { display: inline-block; margin-left: 1.4vw; padding: .1em .55em .16em; border: .22vw solid; border-radius: .8vw; font: 700 2.1vw/1.25 var(--sans); }
+
+.swap { display: inline-grid; justify-items: center; }
+.swap > span { position: relative; grid-area: 1 / 1; }
+.swap i { position: absolute; left: -2%; right: -2%; top: 56%; height: .28vw; border-radius: 1vw; background: var(--coral); transform-origin: left; }
 
 #cursor {
   left: 0; top: 0; width: 34px; height: 34px; margin: -17px; border-radius: 50%;
