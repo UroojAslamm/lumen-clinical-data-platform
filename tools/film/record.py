@@ -81,7 +81,7 @@ PATCHES = {
     ],
     "js/main.js": [
         ("{ reducedMotion })", "{ reducedMotion, adaptive: false })"),
-        ("const scene = await loadScene();", "const scene = (window.__scene = await loadScene());"),
+        ("const scene = sceneWhenReady();", "const scene = (window.__scene = sceneWhenReady());"),
     ],
 }
 
@@ -111,7 +111,7 @@ def open_film(page: Page, url: str, run_log: list[str]) -> None:
         "**/stage.js", lambda r: r.fulfill(path=HERE / "stage.js", content_type="text/javascript")
     )
     page.goto(url)
-    page.wait_for_selector("html[data-report=ready]", timeout=120_000)
+    page.wait_for_selector("html[data-report=ready]:not(.waiting)", timeout=120_000)
     page.add_style_tag(path=HERE / "stage.css")
     page.evaluate("import('/stage.js').then((stage) => stage.prepare())")
 

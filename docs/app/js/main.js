@@ -25,19 +25,43 @@ const NO_SCENE = {
   setFrost() {},
 };
 
+/* The text and the data come first. Some browsers stand still while they prepare the scene. */
+let showPage;
+const pageShown = new Promise((resolve) => (showPage = resolve));
+
 async function loadScene() {
   try {
-    const { createScene } = await import("../scene/scene.js");
-    return createScene(byId("scene"), { reducedMotion }) ?? NO_SCENE;
+    const [{ createScene }] = await Promise.all([import("../scene/scene.js"), pageShown]);
+    return await createScene(byId("scene"), { reducedMotion }) ?? NO_SCENE;
   } catch {
     return NO_SCENE;
   }
 }
 
+/** The page never waits for the scene. Until it is ready, the last value of each setting is kept for it. */
+function sceneWhenReady() {
+  const kept = {};
+  let scene = null;
+  const stage = { attack: (outcome) => scene ? scene.attack(outcome) : Promise.resolve() };
+  for (const name of ["setProgress", "setRejected", "setCohorts", "setFrost"]) {
+    stage[name] = (value) => {
+      kept[name] = value;
+      scene?.[name](value);
+    };
+  }
+  loadScene().then((loaded) => {
+    scene = loaded;
+    for (const [name, value] of Object.entries(kept)) scene[name](value);
+    root.classList.toggle("no-scene", scene === NO_SCENE);
+    root.classList.remove("waiting");
+  });
+  return stage;
+}
+
 // --- Scroll -----------------------------------------------------------------------------------
 
 const ARRIVAL = 0.6; // part of a screen over which a beat comes in
-const DEPARTURE = 0.45; // and over which it goes out
+const DEPARTURE = 0.3; // and over which it goes out
 const REST = 0.4; // where a link stops inside a beat: fully in, and not yet going out
 
 const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -89,12 +113,87 @@ function followScroll(scene) {
   function goTo(element) {
     const beat = element.closest(".beat") ?? element.querySelector(".beat");
     const { top, height } = spans.find((span) => span.beat === beat);
-    scrollTo({ top: beat === beats[0] ? 0 : sticks ? top + (height - innerHeight) * REST : top, behavior: reducedMotion ? "auto" : "smooth" });
+    glide(beat === beats[0] ? 0 : sticks ? top + (height - innerHeight) * REST : top);
+  }
+
+  // Whoever stops scrolling between two beats is carried on to the next one, so the page never rests on half a text.
+  let gliding = 0; // the direction of a running glide, or 0
+  let request = 0;
+  let idle = 0;
+  let touching = false;
+  let before = scrollY;
+  let direction = 1;
+
+  function stopGliding() {
+    cancelAnimationFrame(request);
+    gliding = 0;
+  }
+
+  function glide(goal) {
+    stopGliding();
+    clearTimeout(idle);
+    const start = scrollY;
+    const distance = Math.min(goal, root.scrollHeight - innerHeight) - start;
+    if (reducedMotion || Math.abs(distance) < 2) return scrollTo({ top: goal, behavior: "instant" });
+    const duration = Math.min(1900, 500 + 420 * Math.sqrt(Math.abs(distance) / innerHeight));
+    const begin = performance.now();
+    gliding = Math.sign(distance);
+    const move = (now) => {
+      const t = clamp((now - begin) / duration);
+      scrollTo({ top: start + distance * (1 - (1 - t) ** 3), behavior: "instant" });
+      if (t < 1) request = requestAnimationFrame(move);
+      else gliding = 0;
+    };
+    request = requestAnimationFrame(move);
+  }
+
+  /** The part of a beat where its text is fully there. */
+  function restOf({ top, height }, i) {
+    const first = i === 0 ? 0 : top;
+    const last = i === spans.length - 1 ? Infinity : top + height - innerHeight * (1 + DEPARTURE);
+    return [first, last];
+  }
+
+  function settle() {
+    if (gliding || touching || !sticks || reducedMotion || document.querySelector("dialog[open]")) return;
+    const rests = spans.map(restOf);
+    if (rests.some(([first, last]) => scrollY >= first - 2 && scrollY <= last + 2)) return;
+    const next = rests.findIndex(([first]) => first > scrollY);
+    if (next < 1) return;
+    if (direction > 0) glide(rests[next][0] + 0.12 * innerHeight);
+    else glide(rests[next - 1][1] - 0.12 * innerHeight);
+  }
+
+  function watchForRest() {
+    if (scrollY !== before) direction = Math.sign(scrollY - before);
+    before = scrollY;
+    clearTimeout(idle);
+    if (!gliding) idle = setTimeout(settle, 110);
+  }
+
+  // The visitor always wins over a glide. Only the tail of the same push is swallowed, or it would run past the goal.
+  addEventListener("wheel", (event) => {
+    if (!gliding || event.ctrlKey) return;
+    if (Math.sign(event.deltaY) === gliding) event.preventDefault();
+    else stopGliding();
+  }, { passive: false });
+  addEventListener("pointerdown", stopGliding, { passive: true });
+  addEventListener("keydown", stopGliding);
+  addEventListener("touchstart", () => {
+    touching = true;
+    stopGliding();
+  }, { passive: true });
+  for (const type of ["touchend", "touchcancel"]) {
+    addEventListener(type, () => {
+      touching = false;
+      watchForRest();
+    }, { passive: true });
   }
 
   addEventListener("scroll", () => {
     if (!queued) requestAnimationFrame(follow);
     queued = true;
+    watchForRest();
   }, { passive: true });
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.('a[href^="#"]');
@@ -197,8 +296,7 @@ async function askAboutTooFew(freeze) {
 
 // --- Start ------------------------------------------------------------------------------------
 
-const scene = await loadScene();
-root.classList.toggle("no-scene", scene === NO_SCENE);
+const scene = sceneWhenReady();
 const frost = createFrost(byId("frost-screen"), {
   reducedMotion,
   onAmount: (amount) => scene.setFrost(amount),
@@ -224,3 +322,4 @@ if (!reducedMotion) followPointer();
 startSheets();
 startMotionButton();
 await load(scene, freeze, goTo);
+requestAnimationFrame(() => setTimeout(showPage)); // after the next paint

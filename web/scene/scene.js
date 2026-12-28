@@ -28,8 +28,10 @@ function createRenderer(canvas) {
   return renderer;
 }
 
+// Resolves when the first picture can be drawn, or with null when the browser has no WebGL. Shaders are prepared in
+// the background, so the page stays usable in the meantime.
 // adaptive: false keeps the best quality; the test page uses it for measurements and pictures.
-export function createScene(canvas, { reducedMotion = false, adaptive = true } = {}) {
+export async function createScene(canvas, { reducedMotion = false, adaptive = true } = {}) {
   const renderer = createRenderer(canvas);
   if (!renderer) return null;
 
@@ -48,7 +50,8 @@ export function createScene(canvas, { reducedMotion = false, adaptive = true } =
   const defence = createDefence(shared, tile.texture, ripple, reducedMotion);
   const foreground = createForeground(shared);
   const parts = [vessel, pearls, chamber, valve, defence, foreground, tile];
-  world.add(vessel.group, pearls.mesh, chamber.group, valve.group, defence.group, foreground.mesh);
+  world.add(vessel.group, pearls.mesh, foreground.mesh); // what the first screen shows
+  const later = [valve.group, chamber.group, defence.group];
 
   pearls.uniforms.uRejected.value = LEAST_REJECTED;
 
@@ -67,7 +70,7 @@ export function createScene(canvas, { reducedMotion = false, adaptive = true } =
   const quality = createQuality(({ pearls: share }) => {
     pearls.setCount(Math.round(PEARL_COUNT * share));
     resize();
-  });
+  }, adaptive);
 
   function resize() {
     const width = canvas.clientWidth || 1;
@@ -195,8 +198,16 @@ export function createScene(canvas, { reducedMotion = false, adaptive = true } =
   canvas.addEventListener("webglcontextrestored", onContextRestored);
   resize();
   update(0);
-  renderer.compile(world, camera); // all shaders now, so no chapter stutters when it first appears
+  await Promise.all([tile.ready, renderer.compileAsync(world, camera)]);
   wake();
+  // The other chapters join one by one, each when its shaders are ready, so nothing stutters when it first appears.
+  (async () => {
+    for (const group of later) {
+      await renderer.compileAsync(group, camera, world);
+      world.add(group);
+      if (reducedMotion) wake();
+    }
+  })();
 
   return {
     setProgress(value) {

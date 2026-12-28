@@ -102,6 +102,13 @@ def copy_app() -> None:
     page = APP / "index.html"
     text = page.read_text(encoding="utf-8")
     page.write_text(static_page(text), encoding="utf-8", newline="\n")
+    (APP.parent / "index.html").write_text(front_page(text), encoding="utf-8", newline="\n")
+
+
+def front_page(text: str) -> str:
+    """The public address shows the app itself. A redirect would cost the visitor a second."""
+    charset = '<meta charset="utf-8">'
+    return static_page(text).replace(charset, f'{charset}\n  <base href="app/">', 1)
 
 
 def static_page(text: str) -> str:

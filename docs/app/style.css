@@ -91,6 +91,16 @@ h3 {
 
 #scene, .still { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .no-scene #scene, html:not(.no-scene) .still { display: none; }
+#scene { transition: opacity 1.2s; }
+.waiting #scene { opacity: 0; }
+/* A photograph of the scene, until the scene itself is ready. */
+html:not(.no-scene) body::before {
+  content: "";
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  background: url("./first.jpg") center / cover;
+}
 
 /* The still vessel, for browsers without WebGL: rings of glass around a bright opening. */
 .still {
@@ -168,9 +178,9 @@ h3 {
 
 /* A beat is one message. Its pane stays on the screen while the scroll moves the camera behind it.
    main.js writes how far the beat has come in (--in) and gone out (--out), both from 0 to 1. */
-.beat { height: 230vh; }
-.beat.hero { height: 170vh; }
-.beat.short { height: 170vh; }
+.beat { height: 190vh; }
+.beat.hero { height: 160vh; }
+.beat.short { height: 160vh; }
 .pane {
   position: sticky;
   top: 0;
@@ -183,7 +193,7 @@ h3 {
 }
 .pane > * {
   opacity: calc(var(--in, 1) * (1 - var(--out, 0)));
-  transform: translateZ(calc((var(--in, 1) - 1) * 700px + var(--out, 0) * 420px))
+  transform: translateZ(calc((var(--in, 1) - 1) * 700px + var(--out, 0) * 140px))
     rotateY(calc(var(--px, 0) * 3deg)) rotateX(calc(var(--py, 0) * -2deg));
 }
 .gone { pointer-events: none; }

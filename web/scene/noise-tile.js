@@ -46,24 +46,31 @@ void main() {
   gl_FragColor = vec4(web, vessels, 0.5 + slope * 0.06);
 }`;
 
+/* ready: a promise. The texture is empty until then, because preparing a shader can take seconds on some computers. */
 export function createNoiseTile(renderer) {
   const target = new WebGLRenderTarget(SIZE, SIZE, {
     wrapS: RepeatWrapping, wrapT: RepeatWrapping, minFilter: LinearMipmapLinearFilter, generateMipmaps: true,
     anisotropy: 4, depthBuffer: false,
   });
-  const draw = () => {
+  const draw = async () => {
     const material = new ShaderMaterial({
       vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }",
       fragmentShader,
     });
     const quad = new Mesh(new PlaneGeometry(1, 1), material);
     quad.frustumCulled = false;
+    const scene = new Scene().add(quad);
+    const camera = new OrthographicCamera();
+    renderer.setRenderTarget(target); // the shader depends on where it draws, also while it is prepared
+    const prepared = renderer.compileAsync(scene, camera);
+    renderer.setRenderTarget(null);
+    await prepared;
     renderer.setRenderTarget(target);
-    renderer.render(new Scene().add(quad), new OrthographicCamera());
+    renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     quad.geometry.dispose();
     material.dispose();
   };
-  draw();
-  return { texture: target.texture, redraw: draw, dispose: () => target.dispose() };
+  const ready = draw();
+  return { ready, texture: target.texture, redraw: draw, dispose: () => target.dispose() };
 }

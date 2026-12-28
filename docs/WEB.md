@@ -34,6 +34,11 @@ The scene follows the pointer by itself. Pearls slip aside and light up, the wal
 camera moves like a head, so near things shift more than far ones. A fast scroll widens the view and draws the pearls
 out. With reduced motion all of this is off. The button in the corner overrides the system setting.
 
+`createScene()` is asynchronous: the shaders are prepared in the background. Until it is ready, `web/first.jpg` stands in
+for it, and `sceneWhenReady()` in `main.js` keeps the last value of each setting. `web/vendor/three.module.js` is three.js
+r188 with only the parts in use: a file that re-exports the names the scene imports, built with
+`esbuild entry.js --bundle --minify --format=esm --legal-comments=inline`. A new import from "three" needs a new build.
+
 ## Client
 
 ```js

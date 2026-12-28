@@ -9,8 +9,9 @@ const SLOW_MS = 20;
 const FAST_MS = 17.5;
 const SAMPLE = 45;
 
-export function createQuality(onChange) {
-  let level = 0;
+// An adaptive scene starts one level below the best, so the first seconds are smooth on a weak chip too.
+export function createQuality(onChange, adaptive) {
+  let level = adaptive ? 1 : 0;
   let times = [];
   let goodSamples = 0;
   let patience = 6; // good samples needed before trying a higher level; doubles each time that fails

@@ -11,7 +11,7 @@ from redteam.attacks import ATTACKS
 from tests.conftest import DATA
 from tools.film.record import HERE as FILM
 from tools.film.record import PATCHES
-from tools.make_demo import APP, ROOT, questions, static_page
+from tools.make_demo import APP, ROOT, front_page, questions, static_page
 
 WEB = ROOT / "web"
 DOCS = ROOT / "docs"
@@ -36,6 +36,7 @@ def test_demo_is_the_same_app_as_web():
     page = (WEB / "index.html").read_text(encoding="utf-8")
     assert (APP / "index.html").read_text(encoding="utf-8") == static_page(page)
     assert 'data-mode="static"' in static_page(page)
+    assert (DOCS / "index.html").read_text(encoding="utf-8") == front_page(page)
 
 
 def test_every_recorded_answer_is_a_safe_count_or_a_refusal():
@@ -81,9 +82,14 @@ def test_no_original_patient_id_is_public():
 @pytest.mark.parametrize("name", ["index.html", "video.html", "app/index.html"])
 def test_links_of_the_public_pages_lead_somewhere(name):
     page = (DOCS / name).read_text(encoding="utf-8")
+    base = re.search(r'<base href="([^"]+)"', page)
+    folder = (DOCS / name).parent
+    if base:
+        folder /= base[1]
+        page = page.replace(base[0], "")
     for target in re.findall(r'(?:href|src|poster)="([^"]+)"', page):
         if not target.startswith(("https:", "data:", "#")):
-            path = (DOCS / name).parent / target
+            path = folder / target
             assert (path / "index.html" if target.endswith("/") else path).is_file(), target
 
 

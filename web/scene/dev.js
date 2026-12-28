@@ -2,7 +2,7 @@
 import { createScene } from "./scene.js";
 
 const options = new URLSearchParams(location.search);
-const scene = createScene(document.querySelector("#canvas"), {
+const scene = await createScene(document.querySelector("#canvas"), {
   reducedMotion: options.has("reduced"),
   adaptive: !options.has("fixed"),
 });
