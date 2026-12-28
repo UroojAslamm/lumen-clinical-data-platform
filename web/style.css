@@ -275,13 +275,8 @@ h1 span:nth-child(4) { --depth: -10px; --drift: -6px; }
 h1 span:nth-child(5) { --depth: 16px; --drift: 9px; }
 .welcome { display: grid; justify-items: center; gap: 1.125rem; margin-bottom: 6rem; text-align: center; }
 .promise { width: max-content; max-width: min(38rem, 86vw); font: 300 clamp(1.25rem, 1.8vw, 1.875rem)/1.35 var(--serif); text-shadow: 0 0 1rem var(--porcelain), 0 0 2rem var(--porcelain); text-wrap: balance; }
-.links { display: flex; flex-wrap: wrap; gap: .75rem; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: .625rem; }
 .links a { padding: .5625rem 1.25rem; font-size: .9375rem; border: 1px solid var(--teal); border-radius: 2rem; background: rgb(253 252 248 / .82); color: var(--teal); font-weight: 600; line-height: 1.2; text-decoration: none; transition: background .3s, color .3s, translate .3s; }
-.links .live { background: var(--teal); color: #fff; text-shadow: none; }
-.links .live:hover { background: #0b5955; }
-.links.minor a { padding: .25rem 0; border-width: 0 0 1px; border-radius: 0; border-color: var(--hairline); background: none; text-shadow: 0 0 .75rem var(--porcelain); }
-.links.minor { gap: 1.75rem; }
-.links.minor a:hover { border-color: var(--teal); background: none; color: var(--teal); }
 .mode-note { max-width: 38rem; font-size: .875rem; line-height: 1.45; text-shadow: 0 0 .5rem var(--porcelain), 0 0 1rem var(--porcelain); text-wrap: balance; }
 [data-mode="live"] .mode-note[data-for="static"], [data-mode="static"] .mode-note[data-for="live"] { display: none; }
 .links a:hover { background: var(--teal); color: #fff; translate: 0 -2px; }
@@ -794,7 +789,8 @@ body:has(dialog.frozen) .visible { filter: blur(6px); }
   .thread { top: .75rem; width: calc(100vw - 1.5rem); justify-content: space-between; }
   .thread a { padding: .5rem min(.5rem, 1.1vw); font-size: min(.75rem, 2.9vw); }
   .thread [data-stage]::before { content: none; }
-  .links a { padding: .625rem 1.125rem; font-size: .9375rem; }
+  .links { gap: .5rem; }
+  .links a { padding: .625rem .8125rem; font-size: .8125rem; }
   .corner { top: 4rem; right: .75rem; }
   .pane { padding: 6.5rem var(--gutter) 1.5rem; align-content: end; }
   .text { gap: 1rem; }
@@ -803,7 +799,6 @@ body:has(dialog.frozen) .visible { filter: blur(6px); }
   .hero .pane { align-content: stretch; }
   h1 { font-size: min(21vw, 35vh); }
   .welcome { margin-bottom: 5.5rem; }
-  .links { justify-content: center; }
   .examples { gap: .25rem 1.5rem; }
   .swaps { font-size: 1.0625rem; }
   .swaps li { grid-template-columns: 8.5em 1em auto; }
