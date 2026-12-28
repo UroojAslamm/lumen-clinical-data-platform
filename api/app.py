@@ -21,7 +21,9 @@ from api.cohort import cohort
 from api.guard import MIN_GROUP, Answered, Guard
 from api.spec import CohortSpec
 
-WEB_FOLDER = Path(__file__).resolve().parent.parent / "web"
+ROOT = Path(__file__).resolve().parent.parent
+WEB_FOLDER = ROOT / "web"
+PUBLIC_FILES = ("video.html", "lumen-demo.mp4", "images/film.jpg", "proposal.pdf")  # in docs/
 LARGEST_BODY = 10_000  # bytes; a cohort query needs a few hundred
 INVALID_QUERY = "The query is not valid. Check the field names, codes, numbers and options."
 log = logging.getLogger("lumen.api")
@@ -112,9 +114,25 @@ def create_app(release_dir: Path, private_dir: Path) -> FastAPI:
             "reason": result.reason,
         }
 
+    for name in PUBLIC_FILES:
+        _add_public_file(app, name)
+    if (WEB_FOLDER / "fonts").is_dir():
+        # The film page looks for its fonts where GitHub Pages has them.
+        app.mount("/app/fonts", StaticFiles(directory=WEB_FOLDER / "fonts"), name="fonts")
     if WEB_FOLDER.is_dir():
         app.mount("/", StaticFiles(directory=WEB_FOLDER, html=True), name="web")
     return app
+
+
+def _add_public_file(app: FastAPI, name: str) -> None:
+    """Serve the film or the proposal by its exact name, so nothing else in docs/ is reachable."""
+
+    @app.api_route(f"/{name}", methods=["GET", "HEAD"])
+    def public_file() -> FileResponse:
+        path = ROOT / "docs" / name
+        if not path.is_file():
+            raise HTTPException(404, "This file is not here.")
+        return FileResponse(path)
 
 
 def _rows(con: duckdb.DuckDBPyConnection, sql: str) -> list[dict]:

@@ -421,7 +421,7 @@ def test_no_endpoint_returns_patients(client, fake_attacks):
         assert "pid" not in response.text
 
 
-def test_these_are_the_only_api_routes(client):
+def test_these_are_the_only_routes(client):
     routes = {
         (method, route.path)
         for route in client.app.routes
@@ -434,6 +434,10 @@ def test_these_are_the_only_api_routes(client):
         ("POST", "/api/count"),
         ("GET", "/api/attacks"),
         ("POST", "/api/attacks/{name}"),
+        ("GET", "/video.html"),
+        ("GET", "/lumen-demo.mp4"),
+        ("GET", "/images/film.jpg"),
+        ("GET", "/proposal.pdf"),
     }
 
 
@@ -510,6 +514,18 @@ def test_every_response_has_safe_headers(client, fake_attacks):
         assert response.headers["X-Content-Type-Options"] == "nosniff"
         assert response.headers["Referrer-Policy"] == "no-referrer"
         assert response.headers["Cache-Control"] == "no-store"
+
+
+def test_the_film_and_the_proposal_are_served_and_nothing_else_from_docs(client):
+    page = client.get("/video.html")
+    assert page.headers["Content-Type"].startswith("text/html")
+    for name in re.findall(r'(?:src|poster)="([^"]+)"|url\(([^)]+)\)', page.text):
+        assert client.head("/" + "".join(name)).status_code == 200, name
+    assert client.get("/proposal.pdf").content.startswith(b"%PDF")
+    part = client.get("/lumen-demo.mp4", headers={"Range": "bytes=0-99"})
+    assert (part.status_code, len(part.content)) == (206, 100)  # browsers need this to seek
+    for path in ("/ARCHITECTURE.md", "/docs/ARCHITECTURE.md", "/images/../../README.md"):
+        assert client.get(path).status_code == 404
 
 
 def test_the_web_folder_is_served_safely(folders, tmp_path, monkeypatch):

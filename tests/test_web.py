@@ -7,8 +7,11 @@ from pathlib import Path
 
 import pytest
 
+from api.app import PUBLIC_FILES
+
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
+DOCS = ROOT / "docs"
 REPORT = ROOT / "out" / "release" / "report.json"
 PAGE = WEB / "index.html"
 CONTROLS = ("select", "input")
@@ -75,12 +78,13 @@ def test_no_result_is_written_into_the_page_or_its_modules():
 def test_nothing_is_loaded_from_other_sites():
     for path in own_files(".html", ".css", ".js"):
         text = path.read_text(encoding="utf-8").replace(SVG_NAMESPACE, "")
+        text = re.sub(r'<a href="https://github\.com/[\w/-]+">', "", text)  # a link loads nothing
         assert not re.search(r"https?://|[\"'(]//\w", text), path.name
 
 
 def test_every_referenced_file_exists(page):
     found = [
-        PAGE.parent / attributes[name]
+        (DOCS if attributes[name][2:] in PUBLIC_FILES else WEB) / attributes[name]
         for _, attributes in page.elements
         for name in ("href", "src")
         if attributes.get(name, "").startswith("./")

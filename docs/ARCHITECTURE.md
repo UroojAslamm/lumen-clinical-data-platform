@@ -144,6 +144,7 @@ with `python run.py guard-reset`. The numbers in the report stay public, so the 
 | `POST /api/count` | Body: a cohort query. Returns `{"status": "answered", "count": n}` or `{"status": "refused", "rule", "message"}` |
 | `GET /api/attacks` | Names and descriptions of the attacks |
 | `POST /api/attacks/{name}` | Runs one attack and returns `{input, outcome, rule, reason}` |
+| `GET /video.html`, `/proposal.pdf` | The film page and the proposal from `docs/`, with the film and its poster. Nothing else in `docs/` is served |
 
 There is no endpoint that returns rows, and no free SQL.
 
