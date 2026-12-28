@@ -15,7 +15,7 @@ Deadline: 28 December 2026, 5:30 PM Dubai time. Everything must be ready by 12:0
 
 ## Left for the entrant
 
-- Merge the branch `main-myg68a` into `main` if it is behind. GitHub Pages serves `docs/` from `main`.
+- After every push to `main`: update the live server at lumen.uroojaslam.me. GitHub Pages updates itself.
 - Open the live app once on the laptop and scroll through it.
 - Submit the form. `SUBMIT.md` and `docs/FINALS_PREP.md` are git-ignored and were sent as files.
 

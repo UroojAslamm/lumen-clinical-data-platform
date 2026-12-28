@@ -1,7 +1,8 @@
 /* The research question as one sentence with controls, and its answer. */
 
 import { byId, element } from "./dom.js";
-import { DIABETES, HBA1C, formatNumber, optionName, refusalReason } from "./words.js";
+import { cancelFilters, drawIce, playFilters } from "./sequence.js";
+import { DIABETES, HBA1C, filterNames, formatNumber, meaningOf, optionName, refusalReason } from "./words.js";
 
 const ANY = "";
 const MAX_AGE = 90;
@@ -30,20 +31,45 @@ const EXAMPLES = [
   { label: "Too few people", query: TOO_FEW },
 ];
 
+/* The time condition as a picture under the sentence. */
+const TIMELINE = {
+  after_first_drug: {
+    when: "on a later day",
+    why: "Why it matters: a test from before the start, or from the first day, says nothing about the time after it.",
+  },
+  same_day_or_after_first_drug: {
+    when: "on the same day or later",
+    why: "A test from the first day itself counts too, although the drug has had no time to work.",
+  },
+  any: {
+    when: "at any time",
+    why: "Tests from before the first prescription count too, so the result may not come from the time after it.",
+  },
+};
+const FROST_MS = 1500; // the disc freezes first, then the whole screen
+
 const form = byId("question");
 const fields = Object.fromEntries(
   ["diagnosis", "drug", "age", "lab", "operator", "limit", "timing"].map((id) => [id, byId(id)]));
 
 let latestRequest = 0; // an answer to an older question is ignored
 let waiting = false;
+let played = false;
+let show = null; // what startQuestion was given: how to show an answer
 
-/** `onRefused` is called with the refusal, so that the page can freeze, and `onAnswered` after a count. */
-export function startQuestion({ client, options, officialAnswer, onRefused, onAnswered }) {
+/**
+ * `onRefused` is called with the refusal, so that the page can freeze, and `onAsked` when a question is sent.
+ * `counts` holds the known number after each step of the official question, or null. `cohorts` are its rings.
+ * `animated` says whether the way to the answer is shown.
+ */
+export function startQuestion({ client, options, officialAnswer, counts, cohorts, setCohorts, animated, onRefused, onAsked }) {
+  show = { counts, cohorts, setCohorts, animated };
+  drawIce();
   fillSelect(fields.diagnosis, "any diagnosis or none", options.diagnoses.map((option) => [option.code, optionName(option)]));
   fillSelect(fields.drug, "any drug or none", options.drugs.map(({ name }) => [name, name]));
   fillSelect(fields.lab, "any lab result or none", options.labs.map((option) => [option.code, optionName(option)]));
 
-  const ask = () => submit(client, onRefused, onAnswered);
+  const ask = () => submit(client, onRefused, onAsked);
   const possible = EXAMPLES.filter(({ query }) => isOffered(query));
   byId("examples").replaceChildren(...possible.map(({ label, query }) => {
     const button = element("button", { type: "button", class: "quiet" }, label);
@@ -67,7 +93,40 @@ export function startQuestion({ client, options, officialAnswer, onRefused, onAn
 
   if (isOffered(OFFICIAL)) showQuery(OFFICIAL);
   else fitSentence();
-  showResult(officialAnswer, "match the research question", true);
+  showResult(officialAnswer, OFFICIAL);
+  playOnFirstVisit(officialAnswer);
+}
+
+/** Whoever scrolls to the answer without asking sees once how the group got smaller. */
+function playOnFirstVisit(officialAnswer) {
+  const watcher = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting) return;
+    watcher.disconnect();
+    if (played || !show.animated() || byId("answer").dataset.state !== "answered") return;
+    const request = ++latestRequest;
+    showAnswer("waiting", "", "");
+    await playWay(OFFICIAL);
+    if (request === latestRequest) showResult(officialAnswer, OFFICIAL);
+  }, { threshold: 0.8 });
+  watcher.observe(byId("answer"));
+}
+
+const isOfficial = (query) => JSON.stringify(query) === JSON.stringify(OFFICIAL);
+
+/** The names in the sentence. They always belong to the query, because every change starts a new question. */
+function chosenNames() {
+  const text = (select) => select.selectedOptions[0].text;
+  return { diagnosis: text(fields.diagnosis), drug: text(fields.drug), lab: text(fields.lab), article: byId("article").textContent };
+}
+
+/** Only the official question has published steps. Any other one shows its filters without a number. */
+function playWay(query) {
+  played = true;
+  byId("answer-beat").dataset.official = isOfficial(query);
+  const filters = filterNames(query, chosenNames());
+  const { counts, setCohorts } = show;
+  const known = isOfficial(query) && counts?.length === filters.length + 1 && !counts.includes(null);
+  return playFilters({ filters, counts: known ? counts : null, setCohorts });
 }
 
 /** Another data folder can lack a diagnosis, drug or lab test, or have too few patients with it. */
@@ -106,6 +165,12 @@ function fitSentence() {
   }
   const labName = fields.lab.selectedOptions[0].text;
   byId("article").textContent = /^([aeiou]|HbA1c|MCH|MCV|NT-|RBC|FEV)/i.test(labName) ? "an" : "a";
+  const timing = fields.timing.value || "after_first_drug";
+  byId("timeline").dataset.timing = timing;
+  byId("timeline-drug").textContent = `First ${fields.drug.selectedOptions[0].text}`;
+  byId("timeline-lab").textContent = `${labName} measured`;
+  byId("timeline-when").textContent = TIMELINE[timing].when;
+  byId("timeline-why").textContent = TIMELINE[timing].why;
 }
 
 /** Return { query } or { problem }. The API accepts numbers only, not text that looks like one. */
@@ -138,7 +203,7 @@ function readQuery() {
   return { query };
 }
 
-async function submit(client, onRefused, onAnswered) {
+async function submit(client, onRefused, onAsked) {
   if (waiting) return;
   const { query, problem, field } = readQuery();
   byId("problem").textContent = problem ?? "";
@@ -149,15 +214,24 @@ async function submit(client, onRefused, onAnswered) {
 
   const request = ++latestRequest;
   setWaiting(true);
-  showAnswer("waiting", "", "Counting, then asking the guard");
+  showAnswer("waiting", "", "");
   try {
-    const result = await client.count(query);
+    const answer = client.count(query);
+    const way = show.animated() ? playWay(query) : Promise.resolve();
+    onAsked();
+    const result = await answer;
+    if (result.status !== "unrecorded") await way;
     if (request !== latestRequest) return;
-    showResult(result, "match your question", JSON.stringify(query) === JSON.stringify(OFFICIAL));
-    if (result.status === "refused") onRefused(result);
-    else onAnswered();
+    cancelFilters();
+    showResult(result, query);
+    if (result.status === "refused") {
+      if (show.animated()) await new Promise((next) => setTimeout(next, FROST_MS));
+      if (request === latestRequest) onRefused(result);
+    }
   } catch (error) {
-    if (request === latestRequest) showAnswer("failed", "", error.message);
+    if (request !== latestRequest) return;
+    cancelFilters();
+    showAnswer("failed", "", error.message);
   } finally {
     setWaiting(false);
   }
@@ -170,10 +244,12 @@ function setWaiting(value) {
 }
 
 /** The steps under the answer belong to the official question, so they are hidden for any other one. */
-function showResult(result, meaning, isOfficial) {
-  byId("answer-beat").dataset.official = isOfficial;
+function showResult(result, query) {
+  byId("answer-beat").dataset.official = isOfficial(query);
+  if (isOfficial(query)) show.setCohorts(show.cohorts);
+  else if (result.status === "refused") show.setCohorts([{ share: 1 }, { share: null }]);
   if (result.status === "answered") {
-    showAnswer("answered", formatNumber(result.count), `patients ${meaning}`);
+    showAnswer("answered", formatNumber(result.count), meaningOf(query, chosenNames()));
   } else if (result.status === "refused") {
     showAnswer("refused", "", `No number was sent. ${refusalReason(result.message)}`);
   } else {
@@ -190,6 +266,7 @@ function showAnswer(state, count, caption) {
 /** The number on the page must always belong to the question on the page. */
 function forgetAnswer() {
   latestRequest += 1;
+  cancelFilters();
   byId("problem").textContent = "";
   showAnswer("changed", "", "The question has changed. Ask the data to see its answer.");
 }

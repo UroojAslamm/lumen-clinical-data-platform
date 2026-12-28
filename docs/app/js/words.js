@@ -49,6 +49,9 @@ const QUERY_PROBLEMS = {
   string_pattern_mismatch: "A code may hold only letters, digits and hyphens.",
 };
 
+/* Units that belong to a test beyond doubt. Any other test is shown without one. */
+const UNITS = { [HBA1C]: "%" };
+
 const OPERATORS = { ">=": "at or above", "<=": "at or below", ">": "above", "<": "below" };
 
 const REFUSALS = {
@@ -57,6 +60,36 @@ const REFUSALS = {
   differencing: "The guard remembers every group it has counted, and this group differs from an earlier one by so few people that comparing the two answers could point to them.",
   guard_unavailable: "Without its memory the guard cannot check a question, so it answers none.",
 };
+
+const TIMES = {
+  after_first_drug: "on a later day",
+  same_day_or_after_first_drug: "on the same day or later",
+  any: "at any time",
+};
+
+/** The filters of a question in the order in which they are applied, each one as a few plain words. */
+export function filterNames({ diagnosis, drug, min_age_at_drug_start: age, lab }, names) {
+  const filters = [];
+  if (diagnosis) filters.push(`with ${names.diagnosis}`);
+  if (drug) filters.push(`started ${names.drug}`);
+  if (drug) filters.push(`${age} or over at that time`);
+  if (lab) filters.push(`${names.lab} ${OPERATORS[lab.op]} ${lab.value}${UNITS[lab.code] ?? ""}${drug ? `, ${TIMES[lab.when]}` : ""}`);
+  return filters;
+}
+
+/** What a count stands for, as one sentence. */
+export function meaningOf({ diagnosis, drug, min_age_at_drug_start: age, lab }, names) {
+  const who = diagnosis ? `patients with ${names.diagnosis}` : "patients";
+  const parts = [];
+  if (drug) parts.push(`${diagnosis ? "who " : ""}were ${age} or over when they started ${names.drug}`);
+  if (lab) {
+    const limit = `${lab.value}${UNITS[lab.code] ?? ""}`;
+    const test = `had ${names.article} ${names.lab} ${OPERATORS[lab.op]} ${limit}`;
+    parts.push(`${diagnosis && !drug ? "who " : ""}${test}${drug ? ` ${TIMES[lab.when]}` : ""}`);
+  }
+  const start = !diagnosis && parts.length > 0 ? `${who} who` : who;
+  return [start, parts.join(", and ")].filter(Boolean).join(" ");
+}
 
 const numbers = new Intl.NumberFormat("en-US");
 

@@ -124,6 +124,7 @@ export function createDefence(shared, tile, ripple, reducedMotion) {
     update(dt, view) {
       centreAt(view.s + STAGE_AHEAD, stage);
       stage.x += 0.12 * radiusAt(view.s + STAGE_AHEAD);
+      stage.y += 0.2 * radiusAt(view.s + STAGE_AHEAD); // the verdict lands below it
       if (running) {
         running.elapsed += dt * running.rate;
         const t = moment(running.elapsed);

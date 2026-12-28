@@ -269,11 +269,16 @@ async function load(scene, freeze, goTo) {
     const [report, options, attacks] = await Promise.all(
       [client.report(), client.options(), client.attacks()]);
     fillChapters(report, options);
-    startQuestion({ client, options, officialAnswer: report.answer, onRefused: freeze, onAnswered: () => goTo(byId("answer")) });
+    const known = report.waterfall.map(({ status, count }) => (status === "answered" ? count : null));
+    const cohorts = known.map((count) => ({ share: count === null ? null : count / patientsKept(report) }));
+    startQuestion({
+      client, options, cohorts, officialAnswer: report.answer, counts: [patientsKept(report), ...known],
+      setCohorts: (steps) => scene.setCohorts(steps),
+      animated: () => !reducedMotion && !root.classList.contains("no-scene"),
+      onRefused: freeze, onAsked: () => goTo(byId("answer")),
+    });
     startDefence({ client, attacks, onOutcome: (outcome) => scene.attack(outcome) });
     scene.setRejected(shareTakenOut(report));
-    scene.setCohorts(report.waterfall.map(({ status, count }) => (
-      { share: status === "answered" ? count / patientsKept(report) : null })));
     root.dataset.report = "ready";
   } catch (error) {
     root.dataset.report = "failed";
@@ -314,7 +319,7 @@ function markVisible() {
   }
 }
 
-byId("demo-label").hidden = client.mode !== "static";
+byId("demo-label").textContent = client.mode === "static" ? "Recorded demo" : "Live application";
 byId("notice-retry").addEventListener("click", () => load(scene, freeze, goTo));
 byId("freeze").addEventListener("click", () => askAboutTooFew(freeze));
 const goTo = followScroll(scene);

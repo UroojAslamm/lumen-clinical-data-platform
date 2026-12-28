@@ -23,6 +23,7 @@ APP = ROOT / "docs" / "app"
 PATIENTS = 1500
 SEED = 2026
 REPEATED_ROWS = 0.002
+LIVE_APP = "https://lumen.uroojaslam.me/"
 SHARED_PAGES = ("video.html", "proposal.pdf")  # in docs/, one folder above the demo
 
 HYPERTENSION = {
@@ -89,7 +90,7 @@ def record(data: Path, workspace: Path) -> dict[str, object]:
 
 
 def copy_app() -> None:
-    """The demo is the same web app. Only the mode and the paths of the shared pages differ."""
+    """The demo is the same web app. Only the mode and the links to other pages differ."""
     if APP.exists():
         shutil.rmtree(APP)
     shutil.copytree(ROOT / "web", APP, ignore=shutil.ignore_patterns("dev.*", "demo"))
@@ -109,7 +110,7 @@ def static_page(text: str) -> str:
     text = text.replace('data-mode="live"', 'data-mode="static"', 1)
     for name in SHARED_PAGES:
         text = text.replace(f'href="./{name}"', f'href="../{name}"')
-    return text
+    return text.replace('class="live" href="#question"', f'class="live" href="{LIVE_APP}"')
 
 
 def main() -> None:

@@ -22,16 +22,16 @@
   <canvas id="scene" aria-hidden="true"></canvas>
 
   <nav class="thread" aria-label="Chapters">
-    <a href="#intake">Files</a>
-    <a href="#valve">Clean</a>
-    <a href="#light">Hide</a>
-    <a href="#chamber">Ask</a>
+    <a href="#intake" data-stage>Intake</a>
+    <a href="#valve" data-stage>Cleanse</a>
+    <a href="#light" data-stage>Anonymize</a>
+    <a href="#chamber" data-stage>Release</a>
     <a href="#defence">Attack</a>
     <a href="#frost">Protect</a>
   </nav>
 
   <div class="corner">
-    <span class="demo-label" id="demo-label" hidden>Recorded demo</span>
+    <span class="demo-label" id="demo-label"></span>
     <button type="button" class="motion" id="motion" aria-pressed="true">Motion on</button>
   </div>
 
@@ -47,7 +47,10 @@
           <h1 id="intake-title" aria-label="LUMEN"><span aria-hidden="true">L</span><span aria-hidden="true">U</span><span aria-hidden="true">M</span><span aria-hidden="true">E</span><span aria-hidden="true">N</span></h1>
           <div class="welcome">
             <p class="promise">Ask thousands of medical records a question. Get the answer. Never&nbsp;see a&nbsp;person.</p>
-            <p class="links"><a href="../video.html">Watch the film</a><a href="../proposal.pdf">Read one page</a><a href="https://github.com/UroojAslamm/lumen-clinical-data-platform">See the code</a></p>
+            <p class="links"><a class="live" href="https://lumen.uroojaslam.me/">Explore the live application</a><a href="../video.html">Watch the recorded walkthrough</a></p>
+            <p class="links minor"><a href="../proposal.pdf">Read one page</a><a href="https://github.com/UroojAslamm/lumen-clinical-data-platform">See the code</a></p>
+            <p class="mode-note" data-for="live">This is the live application. Your questions run now, on the real pipeline output. Nothing to install.</p>
+            <p class="mode-note" data-for="static">You are viewing a recorded copy with a smaller test dataset. The live application opens in your browser. Nothing to install.</p>
           </div>
           <p class="hint" aria-hidden="true">Scroll to fly in</p>
         </div>
@@ -87,10 +90,11 @@
             <h2 id="light-title">Names disappear.</h2>
             <ul class="swaps">
               <li><s>Name and address</s><b>removed</b></li>
-              <li><s>Patient ID</s><b>secret code</b></li>
+              <li><s>Original patient ID</s><b>keyed pseudonymous identifier</b></li>
               <li><s>Real dates</s><b>shifted, order kept</b></li>
             </ul>
-            <p>It&nbsp;is&nbsp;not&nbsp;anonymous. So no record ever leaves, only&nbsp;counts.</p>
+            <p>Strictly, this is pseudonymization: whoever holds the secret key could link an identifier back to its&nbsp;patient.</p>
+            <p class="truth">It&nbsp;is&nbsp;not&nbsp;anonymous. So no record ever leaves, only&nbsp;counts.</p>
           </div>
         </div>
       </div>
@@ -123,7 +127,12 @@
                   <option value="any">at any time</option>
                 </select></span>?
             </p>
-            <p class="small">Metformin is a diabetes drug. HbA1c shows the average blood sugar. Change any green&nbsp;word.</p>
+            <div class="timeline" id="timeline" data-when="drug lab" data-timing="after_first_drug">
+              <p class="moment"><b id="timeline-drug"></b></p>
+              <p class="moment"><b id="timeline-lab"></b> <span id="timeline-when"></span></p>
+              <p class="small" id="timeline-why"></p>
+            </div>
+            <p class="small">Metformin is the usual first medicine for type&nbsp;two diabetes. HbA1c is a blood test: it shows the average blood sugar of the last months. Change any green&nbsp;word.</p>
             <p class="problem" id="problem" role="alert"></p>
             <div class="ask">
               <button type="submit" class="primary" id="ask">Ask the data</button>
@@ -135,7 +144,12 @@
 
       <div class="beat" id="answer-beat">
         <div class="pane">
+          <div class="filtering" id="filtering" aria-hidden="true" hidden>
+            <p class="count" id="filter-count"></p>
+            <p class="filter-name" id="filter-name"></p>
+          </div>
           <div class="answer" id="answer" role="status" aria-live="polite" aria-atomic="true">
+            <div class="ice" id="ice" aria-hidden="true"><svg viewBox="0 0 100 100"><path d=""></path></svg></div>
             <p class="count" id="count"></p>
             <p class="caption" id="caption"></p>
           </div>
@@ -153,10 +167,15 @@
           <div class="text">
             <p class="step">Attack it</p>
             <h2 id="defence-title">Try to break&nbsp;it.</h2>
-            <p>Pick a vial. Each one is a real attack on the real&nbsp;checks.</p>
-            <div class="verdict" id="verdict" role="status" aria-live="polite" aria-atomic="true"></div>
+            <p class="dare" id="dare">Real attacks on the real checks. They run now, on&nbsp;the&nbsp;server.</p>
+            <div class="assault">
+              <button type="button" class="primary" id="barrage">Launch every attack</button>
+              <p class="score" id="score" hidden></p>
+            </div>
+            <p class="small or">Or pick a single vial&nbsp;below.</p>
           </div>
           <div class="mouth" id="mouth" aria-hidden="true"><span>Drop it here</span></div>
+          <div class="verdict" id="verdict" role="status" aria-live="polite" aria-atomic="true"></div>
           <div class="shelf">
             <ul class="rack" id="rack" aria-label="Attacks"></ul>
             <button type="button" class="quiet" id="more-attacks" aria-expanded="false">Show all attacks</button>
@@ -179,7 +198,8 @@
             <p class="problem" id="freeze-problem" role="status"></p>
           </div>
           <footer>
-            <p class="links"><a href="../video.html">Watch the film</a><a href="../proposal.pdf">Read one page</a><a href="https://github.com/UroojAslamm/lumen-clinical-data-platform">See the code</a></p>
+            <p class="links"><a class="live" href="https://lumen.uroojaslam.me/">Explore the live application</a><a href="../video.html">Watch the recorded walkthrough</a></p>
+            <p class="links minor"><a href="../proposal.pdf">Read one page</a><a href="https://github.com/UroojAslamm/lumen-clinical-data-platform">See the code</a></p>
             <p>LUMEN by Urooj Aslam, for the Dumroo Hackathon. Synthetic records from the Coherent Data Set by MITRE.</p>
           </footer>
         </div>

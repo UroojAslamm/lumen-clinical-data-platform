@@ -1,6 +1,7 @@
 // Entry point of the three.js world. It connects the parts, owns the frame loop and offers the functions in docs/WEB.md.
 import { PerspectiveCamera, Scene, Vector4, WebGLRenderer } from "three";
 import { createChamber } from "./chamber.js";
+import { createCheckpoints } from "./checkpoints.js";
 import { createDefence } from "./defence.js";
 import { createForeground } from "./foreground.js";
 import { createHeart } from "./heart.js";
@@ -63,6 +64,7 @@ export async function createScene(canvas, { reducedMotion = false, adaptive = tr
   let fade = 0;
   let time = 0;
   let lastS = null;
+  let checkpoints = null; // they join later, because their names need the font of the page
   const finger = { x: 0, y: 0, strength: 0 }; // where the pointer really is
   let last = 0;
   let request = 0;
@@ -137,6 +139,7 @@ export async function createScene(canvas, { reducedMotion = false, adaptive = tr
     chamber.update(dt, view.gather);
     valve.update(reducedMotion ? 0.35 : beat.valveOpen, view.s);
     defence.update(dt, { camera, s: view.s, presence: atDefence });
+    checkpoints?.update(view.s);
     const start = shared.uWindowStart.value;
     vessel.showBetween(start - 1, start + WINDOW + 4);
   }
@@ -147,8 +150,9 @@ export async function createScene(canvas, { reducedMotion = false, adaptive = tr
     last = now;
     // After a pause the elapsed time is meaningless, so one frame never counts as more than 120 ms.
     update(Math.min(elapsed / 1000, 0.12));
-    renderer.render(world, camera);
+    // A new size empties the canvas, so it must change before the picture is drawn. Otherwise the screen flashes black.
     if (adaptive && !reducedMotion) quality.record(elapsed);
+    renderer.render(world, camera);
     if (reducedMotion && settled()) running = false;
     else request = requestAnimationFrame(frame);
   }
@@ -191,7 +195,10 @@ export async function createScene(canvas, { reducedMotion = false, adaptive = tr
   window.addEventListener("pointerup", onFingerUp);
   window.addEventListener("pointercancel", onPointerGone);
   document.documentElement.addEventListener("pointerleave", onPointerGone);
-  const observer = new ResizeObserver(resize);
+  const observer = new ResizeObserver(() => {
+    resize();
+    if (running) renderer.render(world, camera);
+  });
   observer.observe(canvas);
   document.addEventListener("visibilitychange", onVisibility);
   canvas.addEventListener("webglcontextlost", onContextLost);
@@ -202,7 +209,10 @@ export async function createScene(canvas, { reducedMotion = false, adaptive = tr
   wake();
   // The other chapters join one by one, each when its shaders are ready, so nothing stutters when it first appears.
   (async () => {
-    for (const group of later) {
+    checkpoints = await createCheckpoints(shared);
+    parts.push(checkpoints);
+    checkpoints.update(shared.uCameraS.value);
+    for (const group of [checkpoints.group, ...later]) {
       await renderer.compileAsync(group, camera, world);
       world.add(group);
       if (reducedMotion) wake();

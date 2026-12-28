@@ -71,8 +71,8 @@ PATCHES = {
     "scene/scene.js": [
         ("    else followScroll(dt);", "    else progress = window.__cam.progress;"),
         (
-            "    renderer.render(world, camera);\n    if (adaptive",
-            "    if (!window.__skip) renderer.render(world, camera);\n    if (adaptive",
+            "    renderer.render(world, camera);\n    if (reducedMotion",
+            "    if (!window.__skip) renderer.render(world, camera);\n    if (reducedMotion",
         ),
         (
             "  const shared = createSharedUniforms();",
@@ -118,7 +118,7 @@ def open_film(page: Page, url: str, run_log: list[str]) -> None:
     # The app prepares its scene between frames, so the clock must tick, without moving on.
     page.evaluate(
         "async () => { const waiting = () => document.documentElement.matches('.waiting');"
-        " while (window.__groups !== 3 || waiting())"
+        " while (window.__groups !== 4 || waiting())"
         " { __step(0); await new Promise((next) => setTimeout(next, 20)); } }"
     )
     page.add_style_tag(path=HERE / "stage.css")

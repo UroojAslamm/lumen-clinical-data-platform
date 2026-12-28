@@ -6,9 +6,14 @@ Ask thousands of medical records a question. Get the answer. Never see a person.
 
 Entry for Dumroo Hackathon 2026, Problem 3, by Urooj Aslam.
 
-**[Ask the live app](https://lumen.uroojaslam.me/)** ·
-[Recorded demo](https://uroojaslamm.github.io/lumen-clinical-data-platform/) ·
-[Film, sound on](https://uroojaslamm.github.io/lumen-clinical-data-platform/video.html) · [One-page proposal](docs/proposal.pdf) · [Demo script](docs/DEMO_SCRIPT.md)
+**[Explore the live application](https://lumen.uroojaslam.me/)** · **[Watch the recorded walkthrough](https://uroojaslamm.github.io/lumen-clinical-data-platform/video.html)** ·
+[One-page proposal](docs/proposal.pdf) · [Demo script](docs/DEMO_SCRIPT.md)
+
+| | What it is |
+|---|---|
+| [Live application](https://lumen.uroojaslam.me/) | The real app on the real pipeline output. Opens in the browser, nothing to install. Every question passes the guard, and only counts come back |
+| [Recorded copy](https://uroojaslamm.github.io/lumen-clinical-data-platform/) | The same app on GitHub Pages with recorded answers from a smaller test dataset. Its numbers differ |
+| On your computer | The [quick start](#quick-start) below runs everything locally |
 
 ![The answer in the web app](docs/images/answer.jpg)
 

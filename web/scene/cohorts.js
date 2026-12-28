@@ -16,15 +16,15 @@ export function ringRadius(k, count) {
 export function layOutRings(steps, target, available) {
   target.fill(0);
   const rings = steps.slice(0, MAX_RINGS);
-  const wanted = rings.map(({ share }) =>
-    share === null ? HIDDEN_PEARLS : Math.max(1, Math.round(Math.min(1, share) * FULL_RING)));
+  const wanted = rings.map(({ share, dense = 1 }) =>
+    share === null ? HIDDEN_PEARLS : share && Math.max(1, Math.round(Math.min(1, share) * FULL_RING * dense)));
   const total = wanted.reduce((sum, n) => sum + n, 0);
   const fit = Math.min(1, available / Math.max(1, total)); // all rings shrink alike, so their proportions stay true
 
   let pearl = 0;
   rings.forEach(({ share }, k) => {
     const radius = ringRadius(k, rings.length);
-    const count = Math.max(1, Math.floor(wanted[k] * fit));
+    const count = wanted[k] && Math.max(1, Math.floor(wanted[k] * fit)); // share 0 leaves only the thread
     const strands = Math.ceil(count / ((2 * Math.PI * radius) / SPACING));
     const thickness = strands < 2 ? 0 : SPACING / (2 * Math.sin(Math.PI / strands));
     for (let i = 0; i < count; i++, pearl++) {

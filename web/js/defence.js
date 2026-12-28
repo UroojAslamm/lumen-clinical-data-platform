@@ -1,7 +1,8 @@
-/* The rack of bad inputs. Each vial calls the real validation code and shows what it says. */
+/* The rack of bad inputs. Each vial calls the real validation code and shows what it says.
+The scoreboard counts results, so it can only say what really happened. */
 
 import { byId, element } from "./dom.js";
-import { attackReason, ruleName } from "./words.js";
+import { attackReason, formatNumber, ruleName } from "./words.js";
 
 /* Six attacks tell the story. The others are one press away. */
 const FEATURED = [
@@ -10,18 +11,32 @@ const FEATURED = [
 const DRAG_START = 6; // pixels; a shorter movement is a click
 const HANDLED = ["blocked", "removed", "repaired", "flagged", "refused"];
 const HEADLINES = { accepted: "It got through", "not run": "Not run" };
+const AT_ONCE = 3; // requests on their way at the same time in a barrage
+const VOLLEY = 330; // milliseconds between two results of a barrage
+const SCENE_EVERY = 4; // the scene needs time for an attack, so it shows only some of a barrage
+const RECORDED_DARE = "Real attacks on the real checks. This demo replays the recorded results.";
 
 const mouth = byId("mouth");
 const verdict = byId("verdict");
+const score = byId("score");
+const launch = byId("barrage");
+const results = new Map(); // the latest outcome of every attack that was tried
 let busy = false;
+
+const moves = () => document.documentElement.dataset.motion !== "calm";
+const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
+const handled = (outcome) => HANDLED.includes(outcome);
 
 /** `onOutcome` is called with an outcome that the scene can show. */
 export function startDefence({ client, attacks, onOutcome }) {
+  const vials = new Map();
+  if (client.mode === "static") byId("dare").textContent = RECORDED_DARE;
   byId("rack").replaceChildren(...attacks.map((attack) => {
     const vial = element("button", { type: "button", class: "vial" },
       element("span", { class: "tube", "aria-hidden": "true" }),
-      element("span", { class: "name" }, attack.title));
-    const release = () => runAttack(client, attack, vial, onOutcome);
+      element("span", { class: "name" }, attack.title, element("span", { class: "tag" })));
+    vials.set(attack, vial);
+    const release = () => runAttack(client, attack, vial, attacks.length, onOutcome);
     vial.addEventListener("click", release);
     makeDraggable(vial, release);
     const item = element("li", {}, vial);
@@ -29,37 +44,135 @@ export function startDefence({ client, attacks, onOutcome }) {
     return item;
   }));
   const more = byId("more-attacks");
-  more.onclick = () => {
-    const all = byId("rack").classList.toggle("all");
+  const showAll = (all) => {
+    byId("rack").classList.toggle("all", all);
     more.setAttribute("aria-expanded", String(all));
     more.textContent = all ? "Show fewer" : "Show all attacks";
   };
+  more.onclick = () => showAll(!byId("rack").classList.contains("all"));
+  launch.onclick = () => {
+    if (busy) return;
+    if (matchMedia("(min-width: 52.01rem)").matches) showAll(true); // a phone has no room for the whole rack
+    runBarrage(client, vials, onOutcome);
+  };
 }
 
-async function runAttack(client, attack, vial, onOutcome) {
+function setBusy(value) {
+  busy = value;
+  launch.setAttribute("aria-disabled", String(value));
+}
+
+/** The vial takes the colour of its result and the scoreboard counts it. */
+function record(attack, vial, outcome, total) {
+  results.set(attack.name, outcome);
+  vial.dataset.outcome = outcome;
+  vial.querySelector(".tag").textContent = outcome;
+  const caught = [...results.values()].filter(handled).length;
+  score.hidden = false;
+  score.replaceChildren(
+    element("b", {}, formatNumber(caught)),
+    element("span", {}, `of ${formatNumber(total)} caught`));
+  if (moves()) score.firstChild.animate(
+    [{ scale: 1.35 }, { scale: 1 }], { duration: 300, easing: "cubic-bezier(.2, .8, .2, 1)" });
+}
+
+/** A ring of light runs out from the verdict and the text gives way a little. */
+function shock(strength) {
+  if (!moves()) return;
+  const wave = element("span", { class: "shock", "aria-hidden": "true" });
+  verdict.after(wave);
+  wave.addEventListener("animationend", () => wave.remove());
+  const push = [0, -7, 5, -3, 0].map((x, i) => ({ translate: `${x * strength}px ${(i % 2) * 4 * strength}px` }));
+  for (const part of [verdict, launch.closest(".text")]) part.animate(push, { duration: 320, easing: "ease-out" });
+}
+
+/** All attacks, one after the other. Requests overlap, but the results land in order and at a steady pace. */
+async function runBarrage(client, vials, onOutcome) {
+  setBusy(true);
+  results.clear();
+  score.hidden = true;
+  for (const vial of vials.values()) {
+    delete vial.dataset.outcome;
+    vial.querySelector(".tag").textContent = "";
+  }
+  verdict.setAttribute("aria-live", "off"); // only the last sentence is read out
+  verdict.dataset.state = "asking";
+  verdict.replaceChildren(element("p", { class: "asking" }, "Here they come"));
+
+  const list = [...vials];
+  const answers = list.map(() => Promise.withResolvers());
+  let next = 0;
+  const work = async () => {
+    while (next < list.length) {
+      const i = next++;
+      list[i][1].dataset.fired = "";
+      await client.runAttack(list[i][0].name).then(answers[i].resolve, () => answers[i].resolve(null));
+    }
+  };
+  for (let i = 0; i < AT_ONCE; i++) work();
+
+  for (const [i, [attack, vial]] of list.entries()) {
+    const [result] = await Promise.all([answers[i].promise, pause(VOLLEY)]);
+    delete vial.dataset.fired;
+    record(attack, vial, result?.outcome ?? "not run", list.length);
+    if (!result) continue;
+    verdict.dataset.state = result.outcome;
+    showVerdict(result, attack.title);
+    shock(0.5);
+    if (handled(result.outcome) && (i % SCENE_EVERY === 0 || i === list.length - 1)) onOutcome(result.outcome);
+  }
+  await pause(900);
+  verdict.setAttribute("aria-live", "polite");
+  showFinish();
+  shock(1.4);
+  setBusy(false);
+}
+
+function showFinish() {
+  const outcomes = [...results.values()];
+  const count = (test) => outcomes.filter(test).length;
+  const through = count((outcome) => !handled(outcome) && outcome !== "not run");
+  const missed = count((outcome) => outcome === "not run");
+  let headline = "None got through.";
+  if (through) headline = `${formatNumber(through)} got through.`;
+  else if (missed) headline = `${formatNumber(missed)} did not run.`;
+  const tally = HANDLED.map((outcome) => [outcome, count((other) => other === outcome)]).filter(([, rows]) => rows);
+  verdict.dataset.state = through || missed ? "accepted" : "won";
+  verdict.replaceChildren(
+    element("p", { class: "finish" }, headline),
+    element("p", {}, `${formatNumber(outcomes.length)} attacks. ${formatNumber(count(handled))} caught. `),
+    element("ul", { class: "tally" }, ...tally.map(([outcome, rows]) =>
+      element("li", { "data-outcome": outcome }, element("b", {}, formatNumber(rows)), ` ${outcome} `))));
+}
+
+async function runAttack(client, attack, vial, total, onOutcome) {
   if (busy) return;
-  busy = true;
+  setBusy(true);
+  vial.dataset.fired = "";
   verdict.dataset.state = "asking";
   verdict.replaceChildren(
     element("p", { class: "asking" }, "Checking"),
     element("p", {}, attack.description));
   try {
     const result = await client.runAttack(attack.name);
-    vial.dataset.outcome = verdict.dataset.state = result.outcome;
-    showVerdict(result);
-    if (HANDLED.includes(result.outcome)) onOutcome(result.outcome);
+    verdict.dataset.state = result.outcome;
+    record(attack, vial, result.outcome, total);
+    showVerdict(result, attack.title);
+    shock(1);
+    if (handled(result.outcome)) onOutcome(result.outcome);
   } catch (error) {
     verdict.dataset.state = "failed";
     verdict.replaceChildren(element("p", {}, error.message));
   } finally {
-    busy = false;
+    delete vial.dataset.fired;
+    setBusy(false);
   }
 }
 
-function showVerdict(result) {
+function showVerdict(result, title) {
   const { input, outcome, rule } = result;
   verdict.replaceChildren(
-    element("p", { class: "input" }, input),
+    element("p", { class: "input" }, element("b", {}, "You sent: "), input || title),
     element("p", { class: "outcome" }, HEADLINES[outcome] ?? outcome),
     element("p", { class: "rule" }, rule && ruleName(rule)),
     element("p", {}, attackReason(result)));

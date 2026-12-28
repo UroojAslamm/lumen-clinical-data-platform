@@ -1,6 +1,6 @@
 /* The film's own layer. It lies on top of the real web app. */
 html.film { overflow: hidden; }
-html.film .thread, html.film .corner, html.film .step, html.film .links, html.film .funnel, html.film #more-attacks { visibility: hidden; }
+html.film .thread, html.film .corner, html.film .step, html.film .links, html.film .funnel, html.film #more-attacks, html.film .assault {  visibility: hidden; }
 html.film main { opacity: var(--app, 0); }
 html.film .pane { transform: var(--rig, none); }
 html.film .frost-message { opacity: var(--ice-text, 1); scale: var(--ice-zoom, 1); }
