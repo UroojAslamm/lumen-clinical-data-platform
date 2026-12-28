@@ -1,5 +1,5 @@
 // Four gates along the vessel. Each one is a slim glass ring with the name of its step engraved on a band inside it.
-// The visitor flies through them, so the pipeline reads as one continuous line: intake, cleanse, anonymize, release.
+// The visitor flies through them, so the pipeline reads as one continuous line: intake, cleanse, pseudonymize, release.
 import { DataTexture, DoubleSide, Group, LinearMipmapLinearFilter, Mesh, PlaneGeometry, ShaderMaterial, TorusGeometry } from "three";
 import { centreAt, mix, radiusAt, smoothstep } from "./path.js";
 import { commonGlsl, surfaceGlsl } from "./shading.js";
@@ -10,7 +10,7 @@ import { commonGlsl, surfaceGlsl } from "./shading.js";
 const GATES = [
   { name: "01 · INTAKE", s: 9.2, size: 1, far: 8.2, lean: 0.5 },
   { name: "02 · CLEANSE", s: 15.2, size: 1, far: 7.6, lean: 0.5 },
-  { name: "03 · ANONYMIZE", s: 29.6, size: 1, far: 9, lean: 0.5 },
+  { name: "03 · PSEUDONYMIZE", s: 29.6, size: 1, far: 9, lean: 0.5 },
   { name: "04 · RELEASE", s: 43.4, size: 1.6, far: 12, lean: 0, radius: 2.98, hold: 7.7, last: 48.6 },
 ];
 const BAND = 0.3; // height of the engraved band

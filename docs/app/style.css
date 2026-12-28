@@ -147,6 +147,7 @@ html:not(.no-scene) body::before {
   font-size: .9375rem;
   line-height: 1;
   text-decoration: none;
+  white-space: nowrap;
   transition: background .3s, color .3s;
 }
 .thread { counter-reset: stage; }
@@ -733,12 +734,12 @@ body:has(dialog.frozen) .visible { filter: blur(6px); }
 
 /* --- Phones and small tablets --------------------------------------------------------------- */
 
-@media (max-width: 60rem) {
-  .corner { top: 4.5rem; }
+@media (max-width: 80rem) {
+  .corner { top: 4.75rem; }
 }
 @media (max-width: 52rem) {
   .thread { top: .75rem; width: calc(100vw - 1.5rem); justify-content: space-between; }
-  .thread a { padding: .5rem; font-size: .75rem; }
+  .thread a { padding: .5rem min(.5rem, 1.1vw); font-size: min(.75rem, 2.9vw); }
   .thread [data-stage]::before { content: none; }
   .links a { padding: .625rem 1.125rem; font-size: .9375rem; }
   .corner { top: 4rem; right: .75rem; }

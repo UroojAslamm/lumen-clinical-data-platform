@@ -62,7 +62,7 @@ to `docs/app/`. Run it again after every change in `web/`; a test compares the t
 
 ## Rules
 
-- The four stages have the same names in the menu and on the vessel: Intake, Cleanse, Anonymize, Release. The third
+- The four stages have the same names in the menu and on the vessel: Intake, Cleanse, Pseudonymize, Release. The third
   one is pseudonymization, and the page says so.
 - The page always says whether it is the live application or a recorded copy.
 - One message per screen, in words that a first-time visitor understands. Details open on demand.
