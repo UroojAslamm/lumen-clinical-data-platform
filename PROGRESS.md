@@ -24,6 +24,13 @@ Deadline: 28 December 2026, 5:30 PM Dubai time. Everything must be ready by 12:0
 ```
 python tools/make_demo.py        # static demo, after any change in web/, the pipeline or the attacks
 python tools/make_proposal.py    # proposal.pdf from tools/proposal.html
+
+# The film: save the output of a run, start the app, then draw the frames (slow), compose the sound, join both.
+# score.py also needs numpy and scipy. tools/film/cues.json holds the timing of picture and sound.
+python run.py --data <folder> > run.txt
+python tools/film/record.py frames --run-log run.txt
+python tools/film/score.py score.wav
+ffmpeg -framerate 30 -i frames/%05d.jpg -i score.wav -c:v libx264 -crf 21 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart docs/lumen-demo.mp4
 ```
 
 ## Rules that stay in force

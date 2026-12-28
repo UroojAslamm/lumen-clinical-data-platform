@@ -2,129 +2,143 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>LUMEN: one-page proposal</title>
+<title>LUMEN: one answer, and two numbers we will not show you</title>
 <style>
   @font-face { font-family: Fraunces; src: url(../web/fonts/fraunces-latin-full-normal.woff2); font-weight: 100 900; }
   @font-face { font-family: "Instrument Sans"; src: url(../web/fonts/instrument-sans-latin-wght-normal.woff2); font-weight: 400 700; }
   @page { size: A4; margin: 0; }
-  * { box-sizing: border-box; margin: 0; }
-  body { width: 210mm; height: 297mm; padding: 10mm 12mm 8mm; color: #17302e; font: 8.8pt/1.37 "Instrument Sans", sans-serif; }
-  header { display: flex; justify-content: space-between; align-items: end; border-bottom: .4mm solid #0f6b66; padding-bottom: 2mm; }
-  h1 { font: 300 27pt/1 Fraunces, serif; color: #0f6b66; }
-  header p { text-align: right; }
-  h2 { font: 500 11pt/1.15 Fraunces, serif; color: #0f6b66; margin: 2.7mm 0 .8mm; break-after: avoid; }
-  .answer { display: grid; grid-template-columns: auto 1fr; gap: 6mm; align-items: center; background: #eef4ef; border-radius: 3mm; padding: 2.2mm 5mm; margin: 2.8mm 0 0; }
-  .answer b { font: 300 35pt/1 Fraunces, serif; color: #0f6b66; }
-  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
-  table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-weight: 600; border-bottom: .25mm solid #0f6b66; }
-  td, th { padding: .42mm 1.5mm .42mm 0; vertical-align: top; }
-  td { border-bottom: .1mm solid #c5d5cc; }
-  .n { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  ul { padding-left: 3.4mm; }
-  li { margin-bottom: .45mm; }
-  img { display: block; width: 100%; height: 32mm; object-fit: cover; border-radius: 2.5mm; margin-top: 2mm; }
-  a { color: #0f6b66; }
-  footer { margin-top: 2mm; padding-top: 1.4mm; border-top: .2mm solid #8fae9b; font-size: 7.8pt; }
+  :root { --teal: #0f6b66; --ink: #17302e; --soft: #41595a; --coral: #a93a26; --sage: #8fae9b; --line: #cfdcd4; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { position: relative; width: 210mm; height: 297mm; overflow: hidden; background: #fbf8f2; color: var(--ink); font: 9pt/1.38 "Instrument Sans", sans-serif; }
+  h1, h2, .serif { font-family: Fraunces, serif; font-weight: 300; letter-spacing: -.015em; }
+  h2 { font-size: 17pt; line-height: 1.08; color: var(--teal); }
+  b { font-weight: 650; }
+  a { color: var(--teal); }
+
+  .cover { position: relative; height: 92mm; background: url(proposal-cover.jpg) 50% 46% / cover; }
+  .cover::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgb(251 248 242 / .96) 22%, rgb(251 248 242 / .72) 44%, rgb(251 248 242 / 0) 66%), linear-gradient(0deg, #fbf8f2, rgb(251 248 242 / 0) 20%); }
+  .cover > * { position: absolute; }
+  .brand { left: 13mm; top: 10mm; font-size: 9pt; font-weight: 600; color: var(--teal); }
+  .maker { right: 13mm; top: 9mm; padding: .8mm 3mm; border-radius: 4mm; background: rgb(253 252 248 / .9); font-size: 9pt; font-weight: 600; color: var(--teal); }
+  h1 { left: 13mm; top: 19mm; font-size: 35pt; line-height: 1.02; color: var(--ink); }
+  h1 em { font-style: normal; color: var(--teal); }
+  .ask { left: 13mm; top: 73mm; width: 98mm; font-size: 10pt; line-height: 1.4; }
+  .number { left: 131mm; top: 25mm; width: 62mm; height: 48mm; display: grid; place-content: center; text-align: center; border-radius: 50%; background: radial-gradient(closest-side, rgb(253 252 248 / .97) 45%, rgb(253 252 248 / .7) 72%, rgb(253 252 248 / 0)); }
+  .number b { display: block; font: 300 78pt/.86 Fraunces, serif; letter-spacing: -.03em; color: var(--teal); }
+  .number span { font-weight: 600; }
+
+  main { padding: 0 13mm; }
+  .funnel { display: block; width: 100%; height: 29mm; margin-top: 0; }
+  .funnel text { text-anchor: middle; font: 600 8.2px "Instrument Sans"; fill: var(--soft); }
+  .funnel .n { font: 300 21px Fraunces; fill: var(--teal); }
+
+  .guard { display: grid; grid-template-columns: 77mm 1fr; gap: 8mm; align-items: center; margin-top: 1.5mm; padding: 2.6mm 6mm; border-radius: 5mm; background: #e9f0eb; }
+  .guard svg { display: block; width: 100%; }
+  .guard svg text { text-anchor: middle; font: 400 9.5px Fraunces; fill: var(--ink); }
+  .guard svg .s { font: 600 7px "Instrument Sans"; fill: var(--teal); }
+  .guard h2 { font-size: 14.5pt; }
+  .guard p { margin-top: 1.2mm; }
+
+  .rows { margin-top: 3.5mm; }
+  .rows header { display: flex; justify-content: space-between; align-items: baseline; }
+  .rows .split { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; margin-top: 2mm; }
+  .rows h3 { display: flex; align-items: baseline; gap: 2mm; padding-bottom: 1mm; border-bottom: .5mm solid currentColor; font-size: 9pt; }
+  .rows h3 b { font: 300 18pt/1 Fraunces, serif; }
+  .rows li { display: flex; justify-content: space-between; gap: 2mm; padding: .55mm 0; border-bottom: .15mm solid var(--line); font-size: 8.3pt; line-height: 1.3; list-style: none; }
+  .rows li span { font-variant-numeric: tabular-nums; }
+
+  .also { margin-top: 1.6mm; font-size: 8.5pt; color: var(--soft); }
+
+  .trio { display: grid; grid-template-columns: 1fr 1.02fr .98fr; gap: 7mm; margin-top: 3.5mm; }
+  .trio h2 { font-size: 12.5pt; margin-bottom: 1.2mm; white-space: nowrap; }
+  .trio li { list-style: none; padding: .45mm 0; font-size: 8.5pt; line-height: 1.34; }
+  .swap li { display: flex; justify-content: space-between; border-bottom: .15mm solid var(--line); }
+  .swap s { color: var(--coral); } .swap b { color: var(--teal); }
+  .dots { display: grid; grid-template-columns: repeat(9, 1fr); gap: 1.3mm; margin: .6mm 0 1.8mm; }
+  .dots i { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ffd9cf, #e4664f 45%, #a93a26); position: relative; }
+  .dots i::after { content: ""; position: absolute; inset: 44% -8%; height: .5mm; background: #fbf8f2; rotate: -45deg; box-shadow: 0 0 0 .25mm var(--coral); }
+
+  .honest { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; margin-top: 3.4mm; padding-top: 2.6mm; border-top: .3mm solid var(--sage); }
+  .honest h3 { font: 500 10.5pt/1.2 Fraunces, serif; color: var(--teal); margin-bottom: .8mm; }
+  .honest p { font-size: 8.1pt; line-height: 1.38; color: var(--soft); }
+
+  footer { position: absolute; left: 0; right: 0; bottom: 0; height: 23mm; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6mm; padding: 0 13mm; background: var(--teal); color: #fff; }
+  footer .serif { font-size: 17pt; line-height: 1.1; }
+  footer p:last-child { margin-top: 1mm; font-size: 8pt; opacity: .95; }
+  footer a { color: #fff; }
+  footer img { width: 19mm; height: 19mm; padding: 1.5mm; border-radius: 1.5mm; background: #fff; }
 </style>
 </head>
 <body>
-<header>
-  <h1>LUMEN</h1>
-  <p><strong>Mini Clinical Data Platform</strong><br>Dumroo Hackathon 2026, Problem 3 · Urooj Aslam (solo)</p>
-</header>
-
-<div class="answer">
-  <b>66</b>
-  <p><strong>patients with type 2 diabetes were 18 or over at their first metformin prescription and had an HbA1c above
-  5.7% on a later day.</strong> A separate check on the raw files, the cleaned data and the date-shifted release give the
-  same patients. The group narrows from 3,539 patients to 382 with the diagnosis, 215 on metformin, 215 adults and 66.</p>
+<div class="cover">
+  <p class="brand">LUMEN, a mini clinical data platform</p>
+  <p class="maker">Urooj Aslam · Dumroo Hackathon 2026 · Problem 3</p>
+  <h1>One question.<br>One answer.<br><em>And two numbers<br>we will not show you.</em></h1>
+  <p class="ask">How many adults with type 2 diabetes started metformin, and had an HbA1c above 5.7% on a later day?</p>
+  <div class="number"><b>66</b><span>patients</span></div>
 </div>
 
-<div class="columns">
-<div>
-  <h2>Design</h2>
-  <p>One command, <strong>python run.py --data &lt;folder&gt;</strong>, does everything in about a minute:</p>
-  <ul>
-    <li><strong>Clean.</strong> DuckDB reads each line as text, checks it, and brings it into one form. Each removed,
-      rejected, repaired or flagged row is logged with a rule and a reason.</li>
-    <li><strong>Protect.</strong> Patient IDs become HMAC pseudonyms. All dates of a patient shift by one secret number of
-      days, so intervals stay exact. Ages over 90 are capped. Names, addresses, ID numbers, race, ethnicity and costs are
-      never released. A leak scan searches every output.</li>
-    <li><strong>Answer.</strong> Questions are small YAML or JSON files, never SQL. Only counts leave, through one guard.</li>
-  </ul>
-  <p>A new release replaces the last one only if every check passes.</p>
+<main>
+  <svg class="funnel" viewBox="0 0 520 94" role="img" aria-label="3,539 patients, 382 with type 2 diabetes, 215 on metformin, 215 aged 18 or over, 66 with HbA1c above 5.7% after the start">
+    <defs>
+      <radialGradient id="pearl" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cfe2d9"/><stop offset="1" stop-color="#6fa59b"/></radialGradient>
+      <radialGradient id="core" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#7cc4ba"/><stop offset="1" stop-color="#0b5955"/></radialGradient>
+    </defs>
+    <path d="M52 37H492" stroke="#8fae9b" stroke-width=".8" stroke-dasharray="1 4" stroke-linecap="round"/>
+    <circle cx="52" cy="37" r="36" fill="url(#pearl)"/><circle cx="172" cy="37" r="11.8" fill="url(#pearl)"/><circle cx="278" cy="37" r="8.9" fill="url(#pearl)"/><circle cx="384" cy="37" r="8.9" fill="url(#pearl)"/><circle cx="480" cy="37" r="4.9" fill="url(#core)"/>
+    <text class="n" x="52" y="44">3,539</text><text class="n" x="172" y="72">382</text><text class="n" x="278" y="72">215</text><text class="n" x="384" y="72">215</text><text class="n" x="480" y="72">66</text>
+    <text x="52" y="87">patients</text><text x="172" y="87">have type 2 diabetes</text><text x="278" y="87">started metformin</text><text x="384" y="87">were 18 or over</text><text x="480" y="87">HbA1c above 5.7%</text>
+  </svg>
 
-  <h2>Own feature: a guard with a memory</h2>
-  <p>Hiding counts under ten is not enough, because two allowed answers can be subtracted. The guard keeps the group behind
-  each answer. It refuses a count under ten, a count that leaves out fewer than ten, and a group that differs from an
-  earlier one by one to nine people. The <strong>stability report</strong> asks the question again with one rule changed:
-  “metformin as the only ingredient” and “age from the year of birth” give the same answer. “At or above 5.7%” and
-  “same-day tests included” are hidden, because they are too close to 66.</p>
+  <section class="guard">
+    <svg viewBox="0 0 230 88" role="img" aria-label="Two allowed questions, subtracted, leave one person">
+      <circle cx="35" cy="44" r="32" fill="#0f6b66" fill-opacity=".22" stroke="#0f6b66"/><text x="35" y="43">Question 1</text><text class="s" x="35" y="54">✓ allowed</text>
+      <text x="75" y="48" style="font-size:16px">−</text>
+      <circle cx="115" cy="44" r="32" fill="#8fae9b" fill-opacity=".35" stroke="#0f6b66"/><text x="115" y="43">Question 2</text><text class="s" x="115" y="54">✓ allowed</text>
+      <text x="152" y="49" style="font-size:16px">=</text>
+      <path d="M197 12a32 32 0 0 0 0 64a36 36 0 0 1 0-64z" fill="#e4664f"/><circle cx="197" cy="44" r="32" fill="none" stroke="#0f6b66" stroke-opacity=".4"/>
+      <circle cx="169" cy="44" r="8.5" fill="#fff" stroke="#e4664f"/><circle cx="169" cy="41.2" r="2.4" fill="#a93a26"/><path d="M164.3 49.4a4.7 4.7 0 0 1 9.4 0z" fill="#a93a26"/><text x="203" y="42" style="fill:#a93a26">one</text><text x="203" y="53" style="fill:#a93a26">person</text>
+    </svg>
+    <div>
+      <h2>Two safe questions can expose<br>one person. So LUMEN remembers.</h2>
+      <p>Hiding small counts is not enough. This guard also compares each new question with every earlier answer. Four times, one rule of the research question was changed. Two gave <b>66</b> again. Two came <b>too close to 66</b>, so they stay hidden, even from its maker.</p>
+    </div>
+  </section>
 
-  <h2>Tested by attack</h2>
-  <p>17 attacks change one field of a given row or send a hostile query: impossible values and dates, unknown units and
-  patients, broken rows, SQL injection, requests for names, subtraction. None gets through. Over 800 tests run, and
-  shuffled, repeated, renamed or date-shifted input gives the same answer.</p>
+  <section class="rows">
+    <header><h2>1,891,032 rows in. Every one explained.</h2><p><b>1,817,026</b> kept, <b>0</b> rejected</p></header>
+    <div class="split">
+      <div><h3 style="color:var(--coral)"><b>74,006</b> removed</h3><ul>
+        <li>Too private, or reveals exact age <span>70,613</span></li><li>ECG image or waveform <span>2,144</span></li><li>Exact copy of a row <span>1,249</span></li></ul></div>
+      <div><h3 style="color:var(--teal)"><b>40,286</b> repaired</h3><ul>
+        <li>Wrong unit label <span>25,546</span></li><li>Unit spelled differently <span>14,670</span></li><li>Drug stops before it starts <span>70</span></li></ul></div>
+      <div><h3><b>29,705</b> flagged, kept</h3><ul>
+        <li>Same moment, different content <span>18,033</span></li><li>Possible but unusual value <span>9,991</span></li><li>Dated after death <span>1,681</span></li></ul></div>
+    </div>
+    <p class="also">Also put into one form: <b>1,777,613</b> timestamps and <b>371,210</b> drug names. Every action is logged with its rule and reason.</p>
+  </section>
 
-  <h2>Web app</h2>
-  <p>The visitor flies through a vessel in 3D and meets one idea per screen: files, clean, hide, ask, attack, protect.
-  You can change the question, throw real attacks at the real checks, and see the screen freeze when the guard refuses.</p>
-  <img src="../docs/images/answer.jpg" alt="The answer in the web app">
-</div>
-<div>
-  <h2>Rows</h2>
-  <table>
-    <tr><th>File</th><th class="n">Read</th><th class="n">Kept</th><th class="n">Rejected</th><th class="n">Removed</th></tr>
-    <tr><td>patients</td><td class="n">3,539</td><td class="n">3,539</td><td class="n">0</td><td class="n">0</td></tr>
-    <tr><td>conditions</td><td class="n">35,874</td><td class="n">35,874</td><td class="n">0</td><td class="n">0</td></tr>
-    <tr><td>medications</td><td class="n">371,210</td><td class="n">371,210</td><td class="n">0</td><td class="n">0</td></tr>
-    <tr><td>observations</td><td class="n">1,480,409</td><td class="n">1,406,403</td><td class="n">0</td><td class="n">74,006</td></tr>
-  </table>
+  <section class="trio">
+    <div class="swap"><h2>Names disappear.</h2><ul>
+      <li><s>Name, address, ID numbers</s><b>removed</b></li><li><s>Patient ID</s><b>secret code</b></li><li><s>Real dates</s><b>shifted, order kept</b></li><li><s>Age over 90</s><b>capped</b></li></ul></div>
+    <div><h2>17 attacks. None got through.</h2>
+      <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p style="font-size:8.5pt">Impossible values, broken rows, SQL injection, requests for names, subtraction.</p></div>
+    <div><h2>One command. A minute.</h2><ul>
+      <li><b>DuckDB</b> cleans, <b>HMAC</b> hides, <b>one guard</b> answers.</li><li>Raw, clean and shifted data must agree, and a leak scan must pass, or nothing is released.</li><li><b>800+ tests.</b></li></ul></div>
+  </section>
 
-  <h2>Rules and affected rows</h2>
-  <table>
-    <tr><th>Rule</th><th>Action</th><th class="n">Rows</th></tr>
-    <tr><td>Quality-of-life score (can reveal exact age) or very private result</td><td>removed</td><td class="n">70,613</td></tr>
-    <tr><td>ECG image or waveform</td><td>removed</td><td class="n">2,144</td></tr>
-    <tr><td>Exact copy of a row</td><td>removed</td><td class="n">1,249</td></tr>
-    <tr><td>Unit label contradicts the value (protein, globulin)</td><td>repaired</td><td class="n">25,546</td></tr>
-    <tr><td>Unit spelled differently</td><td>repaired</td><td class="n">14,670</td></tr>
-    <tr><td>Prescription stops before it starts: stop cleared</td><td>repaired</td><td class="n">70</td></tr>
-    <tr><td>Same patient, time and code, other content</td><td>flagged</td><td class="n">18,033</td></tr>
-    <tr><td>Possible but unusual value</td><td>flagged</td><td class="n">9,991</td></tr>
-    <tr><td>Dated after death</td><td>flagged</td><td class="n">1,681</td></tr>
-    <tr><td>Drug names turned into generic names</td><td>normalized</td><td class="n">371,210</td></tr>
-    <tr><td>Timestamps reduced to one date format</td><td>normalized</td><td class="n">1,777,613</td></tr>
-  </table>
-  <p>The other rules, such as impossible dates and unknown patients, found nothing in these files. Attacks and tests
-  show that they work.</p>
+  <section class="honest">
+    <div><h3>What it cannot do</h3><p>The release is pseudonymized, not anonymous: the key could undo it. Three or more combined answers could still isolate someone. No clinician reviewed the limits.</p></div>
+    <div><h3>Left out, and why</h3><p>Random noise: the answer must be exact. Logins and query budgets: too much for one local user. Time zones: the task says dates as written.</p></div>
+    <div><h3>What AI got wrong</h3><p>Claude chat helped plan, Claude Code wrote and tested. It invented patients (deleted), kept full identities in an attack sample (removed) and let one bad quote swallow rows (fixed). See AI_LOG.md.</p></div>
+  </section>
+</main>
 
-  <h2>Limits</h2>
-  <ul>
-    <li>The release is pseudonymized, not anonymous. Whoever has the key or the source files could match people.</li>
-    <li>The guard compares pairs. Three or more answers, combined with care, could still isolate a person.</li>
-    <li>No clinician reviewed the limits, and brand names were not checked against RxNorm.</li>
-  </ul>
-
-  <h2>Left out, and why</h2>
-  <ul>
-    <li>Random noise: the research answer must be exact.</li>
-    <li>Logins and query budgets: needed for real patients, too much for one local user.</li>
-    <li>Time zone conversion: the task says to use dates as written.</li>
-  </ul>
-</div>
-</div>
-
-<h2>AI log, in short</h2>
-<p>Claude Code wrote and tested the code, with several agents that checked each other. Claude chat helped with planning, and
-an image tool made one concept picture, used only as inspiration. <strong>What AI got wrong, and what changed:</strong>
-it wrote a generator of invented patients (removed; tests now change given rows). An unclosed quote swallowed the rows
-after it (one line is now one record). The first attack sample held full identities (removed). Brand-only metformin would
-have been missed (brand table added). It suggested time zone conversion, against the task (rejected). Full log: AI_LOG.md.</p>
-
-<footer>Code: <a href="https://github.com/UroojAslamm/lumen-clinical-data-platform">github.com/UroojAslamm/lumen-clinical-data-platform</a>
- · Video and demo: <a href="https://uroojaslamm.github.io/lumen-clinical-data-platform/">uroojaslamm.github.io/lumen-clinical-data-platform</a>
- · Data: synthetic Coherent Data Set, MITRE, CC BY 4.0</footer>
+<footer>
+  <div><p class="serif">Don’t take our word for it. Fly through it, and try to break it.</p>
+  <p><a href="https://uroojaslamm.github.io/lumen-clinical-data-platform/">uroojaslamm.github.io/lumen-clinical-data-platform</a> · Code: <a href="https://github.com/UroojAslamm/lumen-clinical-data-platform">github.com/UroojAslamm/lumen-clinical-data-platform</a><br>Synthetic records: Coherent Data Set, MITRE, CC BY 4.0</p></div>
+  <img src="proposal-qr.svg" alt="QR code for the live demo">
+</footer>
 </body>
 </html>

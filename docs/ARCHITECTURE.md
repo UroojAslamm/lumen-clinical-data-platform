@@ -28,7 +28,7 @@ only if every check passes. If a step fails, the last release stays and the exit
 | `verify/` | Independent answer in plain Python, sharing no code with the other folders |
 | `redteam/` | Test folders made from the given files, and attacks |
 | `web/` | Browser interface, no build step |
-| `tools/` | Makes the public pages in `docs/`: the static demo and the proposal |
+| `tools/` | Makes the public pages in `docs/`: the static demo, the proposal, and the film with its score (`tools/film/`) |
 | `tests/` | pytest suite: small unit tests, and checks on the given data folder |
 
 ## Output folder (`out/`, git-ignored)

@@ -1,0 +1,54 @@
+/* The film's own layer. It lies on top of the real web app. */
+html.film { overflow: hidden; }
+html.film .thread, html.film .corner, html.film .step, html.film .funnel, html.film #more-attacks { visibility: hidden; }
+html.film main { opacity: var(--app, 0); }
+html.film .pane { transform: var(--rig, none); }
+html.film .frost-message { opacity: var(--ice-text, 1); scale: var(--ice-zoom, 1); }
+html.film .frost-message { transition: none; }
+html.film #thaw { visibility: hidden; }
+
+#lens { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+#grade {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; mix-blend-mode: multiply; opacity: var(--grade, 0);
+  background: radial-gradient(ellipse 75% 80% at 50% 48%, rgb(255 255 255 / 0) 30%, rgb(var(--tint)) 115%);
+}
+#stage {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
+  border: 0; background: none; overflow: hidden; pointer-events: none; color: var(--ink); perspective: 1100px;
+}
+#stage > * { position: absolute; }
+#white { inset: 0; background: var(--porcelain); opacity: 0; }
+.bar { left: 0; right: 0; height: 9.2vh; background: var(--porcelain); }
+.bar.top { top: 0; } .bar.bottom { bottom: 0; }
+
+.shot { left: 50%; top: 50%; transform-style: preserve-3d; white-space: nowrap; text-align: center; visibility: hidden; }
+.shot .line { display: block; transform-style: preserve-3d; }
+.shot .char { display: inline-block; white-space: pre; will-change: transform; }
+.glow {
+  position: absolute; z-index: -1; inset: -35% -14%;
+  background: radial-gradient(closest-side, rgb(252 250 245 / .94) 30%, rgb(252 250 245 / .62) 62%, rgb(252 250 245 / 0));
+}
+.giant { font: 300 21vw/.9 var(--serif); color: var(--teal); letter-spacing: -.02em; }
+.huge { font: 300 11vw/1 var(--serif); color: var(--teal); letter-spacing: -.025em; }
+.big { font: 300 6.4vw/1.06 var(--serif); color: var(--ink); letter-spacing: -.02em; }
+.mid { font: 400 3.3vw/1.2 var(--serif); color: var(--ink); letter-spacing: -.01em; }
+.label { font: 600 1.75vw/1.3 var(--sans); color: var(--teal); letter-spacing: .01em; }
+.note { font: 500 1.5vw/1.45 var(--sans); color: var(--soft-ink); }
+.danger { color: var(--coral-ink); }
+.teal { color: var(--teal); }
+.figure { font-variant-numeric: lining-nums tabular-nums; }
+
+.card { padding: 1.2vw 2.4vw; border-radius: 1.4vw; background: rgb(253 252 248 / .93); box-shadow: 0 0 0 1px #fff, 0 2vw 5vw rgb(15 75 72 / .24); }
+.stamp { display: inline-block; margin-left: 1.4vw; padding: .1em .55em .16em; border: .22vw solid; border-radius: .8vw; font: 700 2.1vw/1.25 var(--sans); }
+
+#cursor {
+  left: 0; top: 0; width: 34px; height: 34px; margin: -17px; border-radius: 50%;
+  border: 3px solid var(--teal); background: rgb(255 255 255 / .6); opacity: 0;
+}
+#venn { inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; }
+#terminal {
+  left: 50%; top: 50%; width: 74vw; height: 66vh; margin: -33vh 0 0 -37vw; padding: 2vw 2.4vw; border-radius: 1.4vw; overflow: hidden;
+  background: rgb(253 252 248 / .96); box-shadow: 0 0 0 1px #fff, 0 3vw 7vw rgb(15 75 72 / .3); opacity: 0;
+}
+#terminal pre { margin: 0; font: 500 1.22vw/1.6 "DejaVu Sans Mono", monospace; color: var(--ink); }
+#terminal b { color: var(--teal); }

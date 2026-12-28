@@ -1,0 +1,17 @@
+{
+  "bpm": 120,
+  "end": 222,
+  "heart": 1, "records": 4, "question": 10, "answer": 13, "secrets": 16, "never": 18.5, "drop": 24,
+  "title": 25, "tagline": 29,
+  "files": 34, "stream1": 36, "stream2": 39, "stream3": 42, "stream4": 45,
+  "clean": 48, "removed": 53, "repaired": 55, "flagged": 57, "balance": 60,
+  "hide": 66, "swap1": 69, "swap2": 71, "swap3": 73, "vanish": 77,
+  "ask": 82, "click": 90,
+  "narrow": 94, "step1": 95, "step2": 98, "step3": 101, "step4": 104, "hush": 107, "reveal": 110,
+  "trust": 117, "trust2": 118, "trust3": 119, "same": 121,
+  "attack": 126, "vial": 131, "barrage": 142, "barrageStep": 0.5, "score": 152, "through": 155,
+  "twice": 160, "circle1": 163, "circle2": 166, "subtract": 170, "person": 172, "remembers": 176, "freeze": 181,
+  "callback": 187, "still": 189.5,
+  "proof": 194, "fact1": 201, "fact2": 203, "fact3": 205,
+  "finale": 208, "logo": 210, "credit": 214
+}

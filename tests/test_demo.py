@@ -9,6 +9,8 @@ import pytest
 
 from redteam.attacks import ATTACKS
 from tests.conftest import DATA
+from tools.film.record import HERE as FILM
+from tools.film.record import PATCHES
 from tools.make_demo import APP, ROOT, questions, static_page
 
 WEB = ROOT / "web"
@@ -83,3 +85,18 @@ def test_links_of_the_public_pages_lead_somewhere(name):
         if not target.startswith(("https:", "data:", "#")):
             path = (DOCS / name).parent / target
             assert (path / "index.html" if target.endswith("/") else path).is_file(), target
+
+
+def test_the_film_still_fits_the_app():
+    for name, patches in PATCHES.items():
+        text = (WEB / name).read_text(encoding="utf-8")
+        for old, _ in patches:
+            assert text.count(old) == 1, f"{name}: {old}"
+
+
+def test_every_moment_of_the_film_has_a_time():
+    cues = json.loads((FILM / "cues.json").read_text())
+    stage = (FILM / "stage.js").read_text(encoding="utf-8")
+    score = (FILM / "score.py").read_text(encoding="utf-8")
+    named = set(re.findall(r"\bC\.(\w+)", stage)) | set(re.findall(r'\bq\["(\w+)"\]', score))
+    assert named <= set(cues)

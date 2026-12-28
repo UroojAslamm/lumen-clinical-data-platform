@@ -25,7 +25,7 @@ SEED = 2026
 REPEATED_ROWS = 0.002
 PUBLIC_LINKS = (
     '<p class="links">'
-    '<a href="../video.html">Watch the video</a>'
+    '<a href="../video.html">Watch the film</a>'
     '<a href="../proposal.pdf">Read one page</a>'
     '<a href="https://github.com/UroojAslamm/lumen-clinical-data-platform">See the code</a>'
     "</p>"

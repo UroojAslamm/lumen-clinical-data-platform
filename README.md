@@ -1,11 +1,13 @@
 # LUMEN: Mini Clinical Data Platform
 
+One question. One answer. And two numbers it will never show you.
+
 Ask thousands of medical records a question. Get the answer. Never see a person.
 
 Entry for Dumroo Hackathon 2026, Problem 3, by Urooj Aslam.
 
 **[Fly through the demo](https://uroojaslamm.github.io/lumen-clinical-data-platform/)** ·
-[Video](https://uroojaslamm.github.io/lumen-clinical-data-platform/video.html) · [One-page proposal](docs/proposal.pdf) · [Demo script](docs/DEMO_SCRIPT.md)
+[Film, sound on](https://uroojaslamm.github.io/lumen-clinical-data-platform/video.html) · [One-page proposal](docs/proposal.pdf) · [Demo script](docs/DEMO_SCRIPT.md)
 
 ![The answer in the web app](docs/images/answer.jpg)
 
