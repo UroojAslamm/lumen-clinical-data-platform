@@ -6,7 +6,8 @@ Ask thousands of medical records a question. Get the answer. Never see a person.
 
 Entry for Dumroo Hackathon 2026, Problem 3, by Urooj Aslam.
 
-**[Fly through the demo](https://uroojaslamm.github.io/lumen-clinical-data-platform/)** ·
+**[Ask the live app](https://lumen.uroojaslam.me/)** ·
+[Recorded demo](https://uroojaslamm.github.io/lumen-clinical-data-platform/) ·
 [Film, sound on](https://uroojaslamm.github.io/lumen-clinical-data-platform/video.html) · [One-page proposal](docs/proposal.pdf) · [Demo script](docs/DEMO_SCRIPT.md)
 
 ![The answer in the web app](docs/images/answer.jpg)
