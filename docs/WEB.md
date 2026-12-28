@@ -65,6 +65,7 @@ to `docs/app/`. Run it again after every change in `web/`; a test compares the t
 - The four stages have the same names in the menu and on the vessel: Intake, Cleanse, Pseudonymize, Release. The third
   one is pseudonymization, and the page says so.
 - The page always says whether it is the live application or a recorded copy.
+- The answer keeps one place and one size. Scrolling shows it finished; only asking plays the way to it.
 - One message per screen, in words that a first-time visitor understands. Details open on demand.
 - Every number comes from the client. The page holds no result, and a refused answer never contains a number.
 - Pearls are illustrative and never stand for a patient. The page says so.

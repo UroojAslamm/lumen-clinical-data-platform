@@ -54,7 +54,6 @@ const fields = Object.fromEntries(
 
 let latestRequest = 0; // an answer to an older question is ignored
 let waiting = false;
-let played = false;
 let show = null; // what startQuestion was given: how to show an answer
 
 /**
@@ -94,21 +93,6 @@ export function startQuestion({ client, options, officialAnswer, counts, cohorts
   if (isOffered(OFFICIAL)) showQuery(OFFICIAL);
   else fitSentence();
   showResult(officialAnswer, OFFICIAL);
-  playOnFirstVisit(officialAnswer);
-}
-
-/** Whoever scrolls to the answer without asking sees once how the group got smaller. */
-function playOnFirstVisit(officialAnswer) {
-  const watcher = new IntersectionObserver(async ([entry]) => {
-    if (!entry.isIntersecting) return;
-    watcher.disconnect();
-    if (played || !show.animated() || byId("answer").dataset.state !== "answered") return;
-    const request = ++latestRequest;
-    showAnswer("waiting", "", "");
-    await playWay(OFFICIAL);
-    if (request === latestRequest) showResult(officialAnswer, OFFICIAL);
-  }, { threshold: 0.8 });
-  watcher.observe(byId("answer"));
 }
 
 const isOfficial = (query) => JSON.stringify(query) === JSON.stringify(OFFICIAL);
@@ -121,7 +105,6 @@ function chosenNames() {
 
 /** Only the official question has published steps. Any other one shows its filters without a number. */
 function playWay(query) {
-  played = true;
   byId("answer-beat").dataset.official = isOfficial(query);
   const filters = filterNames(query, chosenNames());
   const { counts, setCohorts } = show;

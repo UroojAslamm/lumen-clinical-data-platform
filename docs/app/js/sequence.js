@@ -3,9 +3,8 @@
 import { byId } from "./dom.js";
 import { formatNumber } from "./words.js";
 
-const GATHER_MS = 1000;
-const STEP_MS = 880;
-const COUNT_MS = 480;
+const GATHER_MS = 1100;
+const STEP_MS = 1050;
 const DENSE = 2.2; // more pearls than in the still picture, so that a thin ring can still be seen
 const SHRINK = 0.45; // for a question without known steps: the same for every one, so it tells nothing
 
@@ -33,12 +32,10 @@ export function playFilters({ filters, counts, setCohorts }) {
 
   return new Promise((resolve) => {
     let timer = 0;
-    let request = 0;
     const skip = () => finish(true);
 
     function finish(completed) {
       clearTimeout(timer);
-      cancelAnimationFrame(request);
       removeEventListener("pointerdown", skip);
       removeEventListener("keydown", skip);
       running = null;
@@ -48,26 +45,17 @@ export function playFilters({ filters, counts, setCohorts }) {
       resolve(completed);
     }
 
-    function countDown(from, to) {
-      const begin = performance.now();
-      const draw = (now) => {
-        const t = Math.min(1, Math.max(0, (now - begin) / COUNT_MS));
-        number.textContent = formatNumber(Math.round(to + (from - to) * (1 - t) ** 3));
-        if (t < 1) request = requestAnimationFrame(draw);
-      };
-      request = requestAnimationFrame(draw);
-    }
-
     function show(k) {
       if (k === names.length) return finish(true);
       setCohorts(ringsAt(shares, k));
       name.textContent = names[k];
-      name.getAnimations().forEach((animation) => {
+      number.textContent = counts ? formatNumber(counts[k]) : "";
+      // Each step fades in where the one before it stood.
+      for (const animation of [number, name].flatMap((node) => node.getAnimations())) {
         animation.cancel();
         animation.play();
-      });
+      }
       steps[k]?.classList.add("reached");
-      if (counts) countDown(counts[Math.max(0, k - 1)], counts[k]);
       timer = setTimeout(show, k === 0 ? GATHER_MS : STEP_MS, k + 1);
     }
 
